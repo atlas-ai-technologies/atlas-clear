@@ -1,0 +1,13 @@
+# EXAMPLE ONLY. Set real values as private hosting secrets, never in the browser or Git.
+PAYPAL_CLIENT_ID=
+PAYPAL_CLIENT_SECRET=
+PAYPAL_MERCHANT_ID=
+PAYPAL_WEBHOOK_ID=
+SELLER_NAME=
+SELLER_ADDRESS=
+SELLER_EMAIL=
+TERMS_URL=
+PRIVACY_URL=
+# Optional email delivery (verified sender domain required):
+RESEND_API_KEY=
+EMAIL_FROM=

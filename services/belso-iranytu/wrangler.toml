@@ -1,0 +1,18 @@
+name = "atlas-belso-iranytu-api"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+[vars]
+PAYMENTS_ENABLED = "false"
+PAYPAL_ENV = "sandbox"
+LEGAL_APPROVED = "false"
+FRONTEND_URL = "https://atlas-ai-technologies.github.io/atlas-clear/portfolio/apps/belso-iranytu/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "atlas-belso-iranytu"
+database_id = "SET_REAL_D1_ID_BEFORE_DEPLOYMENT"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]

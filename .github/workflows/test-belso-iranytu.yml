@@ -1,0 +1,26 @@
+name: Test Belső Iránytű
+on:
+  push:
+    branches: [main, feature/belso-iranytu-v2]
+    paths:
+      - 'portfolio/apps/belso-iranytu/**'
+      - 'services/belso-iranytu/**'
+      - '.github/workflows/test-belso-iranytu.yml'
+  pull_request:
+    paths:
+      - 'portfolio/apps/belso-iranytu/**'
+      - 'services/belso-iranytu/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate frontend syntax
+        run: node --check portfolio/apps/belso-iranytu/app-v2.mjs
+      - name: Test scoring, access control and payment flows
+        run: node --test services/belso-iranytu/tests.test.mjs
