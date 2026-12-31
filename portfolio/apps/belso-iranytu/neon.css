@@ -27,3 +27,5 @@ body[data-mood="stress"]{--mood-a:#00ffb3;--mood-b:#00c8ff;--mood-glow:#00eeff33
 
 /* Let the light sketch breathe. */
 .figure-halo{opacity:.42;filter:blur(42px)}
+
+.human-figure{mask-image:radial-gradient(ellipse at center,#000 65%,transparent 90%)}
