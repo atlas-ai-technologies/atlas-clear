@@ -1,7 +1,7 @@
 name: Test Belső Iránytű
 on:
   push:
-    branches: [main, feature/belso-iranytu-v2]
+    branches: [main, feature/belso-iranytu-v2, feature/aura-portrait]
     paths:
       - 'portfolio/apps/belso-iranytu/**'
       - 'services/belso-iranytu/**'
