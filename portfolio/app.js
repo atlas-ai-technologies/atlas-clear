@@ -1,4 +1,4 @@
-import {escapeHtml, themeFor, homePath, projectPath, cardMarkup, detailMarkup} from './site-core.mjs?v=20261231';
+import {escapeHtml, themeFor, homePath, projectPath, cardMarkup, detailMarkup} from './site-core.mjs?v=20261231v2';
 
 const $ = selector => document.querySelector(selector);
 const basePath = new URL('.', import.meta.url).pathname;
@@ -19,7 +19,7 @@ function readRoute() {
 }
 
 async function readJson(file) {
-  const response = await fetch(new URL(file + '?v=20261231', import.meta.url));
+  const response = await fetch(new URL(file + '?v=20261231v2', import.meta.url));
   if (!response.ok) throw new Error(`Unable to load ${file}`);
   return response.json();
 }
@@ -52,7 +52,7 @@ function renderCards() {
 
 function updateMetadata(project) {
   const t = dictionaries[route.lang];
-  document.title = (project ? project.name + ' — ' : '') + 'ATLAS AI Technologies' + (!route.projectId ? ' — ' + t.projects : '');
+  document.title = (project ? project.name + ' — ' : '') + 'ATLAS TECH' + (!route.projectId ? ' — ' + t.projects : '');
   const description = project ? project.description[route.lang] : t.intro;
   $('meta[name="description"]').content = description;
   $('meta[property="og:title"]').content = document.title;
@@ -70,7 +70,7 @@ function render() {
   document.documentElement.lang = route.lang;
   document.body.dataset.theme = themeFor(route.projectId);
   document.querySelectorAll('[data-t]').forEach(element => { element.innerHTML = t[element.dataset.t]; });
-  document.querySelectorAll('.brand').forEach(link => { link.href = homePath(route.lang, basePath); });
+  document.querySelectorAll('.brand').forEach(link => { link.href = homePath(route.lang, basePath); link.setAttribute('aria-label','ATLAS TECH'); const small=link.querySelector('small'); if(small) small.textContent='TECH'; });
   document.querySelector('nav').setAttribute('aria-label', t.mainNav);
   $('.filters').setAttribute('aria-label', t.filterLabel);
   $('.orb-scene').setAttribute('aria-label', t.orbAlt);

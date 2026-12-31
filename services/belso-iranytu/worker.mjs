@@ -1,4 +1,4 @@
-import {validateAnswers} from '../../portfolio/apps/belso-iranytu/catalog.mjs';
+import {validateAnswers,VERSION} from '../../portfolio/apps/belso-iranytu/catalog.mjs';
 import {generateReport} from './report-engine.mjs';
 import {downloadableHtml,reportText} from '../../portfolio/apps/belso-iranytu/report-view.mjs';
 export function publicConfig(env,request){
@@ -65,7 +65,7 @@ export class D1Store{
 export async function deliverEmail(row,env,store,fetcher=fetch){
  if(!row.email||row.emailSent)return row;
  if(!env.RESEND_API_KEY||!env.EMAIL_FROM)throw new ApiError(503,'Az e-mailes kézbesítés még nincs beállítva. A kiértékelést továbbra is letöltheted.');
- const report=generateReport(row.testId,row.answers),html=downloadableHtml(report),bytes=new TextEncoder().encode(html),content=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
+ const report=generateReport(row.testId,row.answers,{date:new Date(row.createdAt).toISOString().slice(0,10)}),html=downloadableHtml(report),bytes=new TextEncoder().encode(html),content=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
  const r=await fetcher('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':row.id+'-report'},body:JSON.stringify({from:env.EMAIL_FROM,to:[row.email],subject:'A Belső Iránytű kiértékelésed',text:reportText(report),html:'<p>Elkészült a kiértékelésed. A teljes, megnyitható és nyomtatható változatot a mellékletben találod.</p>',attachments:[{filename:'belso-iranytu-eredmeny.html',content}]})});
  if(!r.ok)throw new ApiError(503,'Az e-mail küldése most nem sikerült. A letöltés működik; a küldést később újra próbálhatod.');
  row.emailSent=true;await store.save(row);return row;
@@ -110,8 +110,10 @@ export async function apiHandler(request,env,services={}){
     const row=orderId?await store.byProvider(orderId):null;
     if(row&&row.expiresAt>=now&&row.status!=='revoked'){const paid=await reconcile(row,paypal,env,store);if(paid.email)await deliverEmail(paid,env,store,services.mailFetcher);}
    }else if(['PAYMENT.CAPTURE.REFUNDED','PAYMENT.CAPTURE.REVERSED','PAYMENT.CAPTURE.DENIED'].includes(event.event_type)){
-    const captureId=event.resource?.supplementary_data?.related_ids?.capture_id||resourceId;
-    const row=(captureId?await store.byCapture(captureId):null)||(orderId?await store.byProvider(orderId):null);
+    const up=event.resource?.links?.find(l=>l.rel==='up')?.href;
+    let linkedCapture=null;try{const u=new URL(up);if(['api-m.paypal.com','api-m.sandbox.paypal.com'].includes(u.hostname)&&u.protocol==='https:')linkedCapture=u.pathname.match(/^\/v2\/payments\/captures\/([A-Z0-9]+)$/)?.[1];}catch{}
+    const captureId=event.resource?.supplementary_data?.related_ids?.capture_id||linkedCapture||resourceId;
+    const row=(captureId?await store.byCapture(captureId):null)||(orderId?await store.byProvider(orderId):null)||(resourceId?await store.byCapture(resourceId):null);
     if(row){row.status='revoked';await store.save(row);}
    }
    await store.eventDone(event.id,now);return response({received:true});
@@ -128,7 +130,7 @@ export async function apiHandler(request,env,services={}){
    if(!(await store.allowed('checkout:'+key,12,now)))throw new ApiError(429,'Túl sok próbálkozás. Kérjük, próbáld később.');
    let row=await store.get(body.id);
    if(row&&(row.tokenHash!==hash||row.testId!==body.testId||JSON.stringify(row.answers)!==JSON.stringify(answers)))throw new ApiError(409,'A rendeléshez más válaszok tartoznak.');
-   if(!row){row={id:body.id,tokenHash:hash,testId:body.testId,answers,status:'pending',createdAt:now,expiresAt:now+30*86400000,email:body.email||null,emailSent:false,consentAt:now,termsVersion:'2026-12-31',providerId:null};await store.insert(row);row=await store.get(body.id);if(row.tokenHash!==hash)throw new ApiError(409,'A rendelésazonosító már használatban van.');}
+   if(!row){row={id:body.id,tokenHash:hash,testId:body.testId,answers,status:'pending',createdAt:now,expiresAt:now+30*86400000,email:body.email||null,emailSent:false,consentAt:now,termsVersion:'2026-12-31',version:VERSION,providerId:null};await store.insert(row);row=await store.get(body.id);if(row.tokenHash!==hash)throw new ApiError(409,'A rendelésazonosító már használatban van.');}
    if(row.status==='revoked'||row.expiresAt<now)throw new ApiError(410,'Ez a rendelés már nem aktív.');
    if(row.status==='paid')return response({id:row.id,paid:true});
    if(!row.providerId){const payment=await paypal.create(row);row.providerId=payment.id;row.approval=payment.approval;await store.save(row);}
@@ -147,7 +149,7 @@ export async function apiHandler(request,env,services={}){
    }
    let emailStatus=row.emailSent?'sent':row.email?'pending':'not_requested';
    if(url.pathname==='/api/capture'&&row.email&&!row.emailSent){try{row=await deliverEmail(row,env,store,services.mailFetcher);emailStatus='sent';}catch{emailStatus='retry';}}
-   return response({report:generateReport(row.testId,row.answers),emailStatus,expiresAt:row.expiresAt});
+   return response({report:generateReport(row.testId,row.answers,{date:new Date(row.createdAt).toISOString().slice(0,10)}),emailStatus,expiresAt:row.expiresAt});
   }
   throw new ApiError(404,'Nem található.');
  }catch(error){return response({error:error instanceof ApiError?error.message:'A kérés most nem teljesíthető. Kérjük, próbáld újra.'},error instanceof ApiError?error.status:500);}
