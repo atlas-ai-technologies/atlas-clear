@@ -100,3 +100,14 @@ header{border-bottom:2px solid #ff009977;background:linear-gradient(100deg,#310e
 @media(prefers-reduced-motion:reduce){.portrait-motion-layer{animation:none!important;opacity:0!important}}
 .portrait-editor,.portrait-editor *{box-sizing:border-box}
 @media(max-width:750px){.portrait-workspace>div.portrait-preview{position:relative;top:auto}}
+/* Portrait first: the finished composition leads, controls stay secondary. */
+.portrait-editor{padding:32px;background:radial-gradient(ellipse at 12% 20%,#64115466,transparent 58%),linear-gradient(130deg,#140a25,#061a29);border-color:#e23bb877}
+.portrait-workspace{grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:30px}
+.portrait-canvas{border-color:#8860b9;border-radius:22px;box-shadow:0 12px 55px #b523fa28}
+.portrait-controls{padding-top:8px}
+.portrait-look{padding:16px 18px;border:1px solid #77417d;border-radius:16px;margin:18px 0;background:#160c28}
+.portrait-look summary{font-weight:650}
+.portrait-look label{display:grid;gap:12px;margin:20px 0;color:#e5d7ee}
+.portrait-auto-status{background:#082c35;border-color:#00bfb866;font-size:15px}
+.portrait-controls .small-note{font-size:13px}
+@media(max-width:750px){.portrait-workspace{grid-template-columns:1fr}.portrait-editor{padding:22px 16px}.portrait-canvas{max-width:560px}.portrait-motion-layer{max-width:560px}.portrait-controls{padding-top:0}}

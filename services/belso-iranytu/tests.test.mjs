@@ -93,3 +93,10 @@ test('automatic mask refuses empty, invalid and full-frame foregrounds instead o
 test('the same crop transform places both person mask and photo',async()=>{
  const {photoPlacement}=await import('../../portfolio/apps/belso-iranytu/portrait.mjs');const image={width:1600,height:900};const p=photoPlacement(image,{zoom:1.4,x:.2,y:.8});assert(p.dw>=1080&&p.dh>=1130);assert.equal(p.dx,(1080-p.dw)*.2);assert.equal(p.dy,(1130-p.dh)*.8);
 });
+
+test('volumetric fire surrounds every side of a person mask',async()=>{
+ const {distanceField,firePixels}=await import('../../portfolio/apps/belso-iranytu/aura-fire.mjs');const w=60,h=70,mask=new Float32Array(w*h);for(let y=20;y<50;y++)for(let x=22;x<38;x++)mask[y*w+x]=1;const field=distanceField(mask,w,h),rgba=firePixels(field,[{share:100}],1,0);for(const [x,y] of [[20,35],[39,35],[30,18],[30,51]])assert(rgba[(y*w+x)*4+3]>0);assert.equal(field.dist[35*w+30],0);assert(field.dist[0]>20);
+});
+test('fire color mixing respects absent colors and motion changes the flame field',async()=>{
+ const {distanceField,mixedColor,firePixels}=await import('../../portfolio/apps/belso-iranytu/aura-fire.mjs');for(const u of [.1,.5,.9])assert.deepEqual(mixedColor([{share:0},{share:100}],u),[105,255,72]);const mask=new Float32Array(400);mask[210]=1;const field=distanceField(mask,20,20);assert.notDeepEqual(firePixels(field,[{share:100}],1,0),firePixels(field,[{share:100}],1,2));
+});
