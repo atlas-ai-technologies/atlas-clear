@@ -1015,3 +1015,6 @@ nav {
 /* Approved standalone animation, adapted to the existing hero container. */
 #atlas-animation {display:block;width:100%;height:420px;border-radius:3px;border:1px solid #314656;box-shadow:0 0 30px #19274644}
 @media(max-width:700px){#atlas-animation{height:350px}}
+
+/* Belső Iránytű: its own neon identity in the project gallery. */
+.art.neon{--art-accent:#ff541e;background:radial-gradient(circle at 30% 25%,#ffb00055,transparent 45%),linear-gradient(135deg,#461021,#170729 60%,#07252d);border-color:#ff541e66}.art.neon .symbol{color:#ff841e;text-shadow:0 0 25px #ff168e,0 0 55px #ff541e}.art.neon:after{border-color:#00eeff;box-shadow:0 0 24px #00eeff44}.card[data-project="belso-iranytu"]{border-color:#ff541e66}.card[data-project="belso-iranytu"] .primary{background:linear-gradient(110deg,#ff9d00,#ff541e,#ff168e);color:#16060a;border:0}.card[data-project="belso-iranytu"] .primary:hover{filter:brightness(1.12)}

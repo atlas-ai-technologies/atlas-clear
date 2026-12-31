@@ -45,13 +45,14 @@ export function cardMarkup(project, index, lang, t, base = '/') {
       <div class="card-meta"><span class="badge ${project.status}">${escapeHtml(t[project.status])}</span>
         <span>${verifiedDownload(project) ? 'Microsoft Store' : project.version ? 'v' + escapeHtml(project.version) : 'ATLAS'}</span></div>
       <h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description[lang])}</p>
-      ${downloadMarkup(project, lang, t)}
+      ${downloadMarkup(project, lang, t)}${interactiveMarkup(project, lang, base)}
       <a class="card-link" href="${projectPath(project.id, lang, base)}"><span>${escapeHtml(t.details)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span><span aria-hidden="true">↗</span></a>
     </div></article>`;
 }
 
 export function detailMarkup(project, index, lang, t, updated, base = '/') {
   if (!project) return `<h1 tabindex="-1">${escapeHtml(t.notFound)}</h1><a class="text-link" href="${homePath(lang, base)}">${escapeHtml(t.back)}</a>`;
+  updated = project.updated || updated;
   return `<a class="text-link" href="${homePath(lang, base)}#projects">${escapeHtml(t.back)}</a>
     <h1 tabindex="-1">${escapeHtml(project.name)}</h1><p class="lead">${escapeHtml(project.description[lang])}</p>
     ${imageMarkup(project, index, lang, t, base, true)}
@@ -62,9 +63,15 @@ export function detailMarkup(project, index, lang, t, updated, base = '/') {
       <section><h2>${escapeHtml(t.intendedFor)}</h2><p>${escapeHtml(project.audience[lang])}</p></section>
       <section><h2>${escapeHtml(t.nextStep)}</h2><p>${escapeHtml(project.next[lang])}</p></section></div>
     ${project.id === 'wishes' ? `<p><a class="primary" href="mailto:atlasclear.support@gmail.com?subject=Secret%20Wishes%20Android%20test">${{"hu": "Jelentkezés Android-tesztelőnek (18+)", "en": "Join the Android test (18+)", "de": "Für den Android-Test anmelden (18+)", "fr": "Participer au test Android (18+)", "es": "Participar en la prueba Android (18+)", "it": "Partecipa al test Android (18+)", "pt": "Participar no teste Android (18+)"}[lang]} ↗</a></p>` : ''}
-    ${downloadMarkup(project, lang, t, true)}
+    ${interactiveMarkup(project, lang, base)}${downloadMarkup(project, lang, t, true)}
     ${project.mediaUrl && /^https:\/\/www\.instagram\.com\/p\/[A-Za-z0-9_-]+\/$/.test(project.mediaUrl) ? `<p><a class="text-link" href="${escapeHtml(project.mediaUrl)}" rel="external">${({en:'Watch the overview on Instagram',hu:'Videóbemutató az Instagramon',de:'Video auf Instagram ansehen',fr:'Voir la vidéo sur Instagram',es:'Ver el vídeo en Instagram',it:'Guarda il video su Instagram',pt:'Ver o vídeo no Instagram'})[lang]} ↗</a></p>` : ''}
     <p class="disclosure">${escapeHtml(t.source)}</p><p class="disclosure">${escapeHtml(t.disclosure)}</p>
     <a class="primary" href="${homePath(lang, base)}#projects">${escapeHtml(t.backProjects)} ↗</a>`;
 }
 
+
+export function interactiveMarkup(project, lang, base = '/') {
+  if (!/^apps\/[a-z0-9-]+\/$/.test(project.appPath || '')) return '';
+  const labels = {hu:'Kipróbálom',en:'Try the app (Hungarian)',de:'App ausprobieren (Ungarisch)',fr:"Essayer l’application (hongrois)",es:'Probar la aplicación (húngaro)',it:"Prova l’app (ungherese)",pt:'Experimentar a aplicação (húngaro)'};
+  return `<p><a class="primary" href="${escapeHtml(base + project.appPath)}">${escapeHtml(labels[lang] || labels.en)}</a></p>`;
+}

@@ -469,7 +469,53 @@
         }
       },
       "mediaUrl": "https://www.instagram.com/p/DfVjW2vuUGk/"
+    },
+    {
+      "id": "belso-iranytu",
+      "name": "Belső Iránytű",
+      "version": "1.0",
+      "updated": "2026-12-31",
+      "category": "experience",
+      "status": "development",
+      "symbol": "✦",
+      "color": "neon",
+      "appPath": "apps/belso-iranytu/",
+      "description": {
+        "hu": "Négy rövid, magyar nyelvű önismereti és játékos teszt, azonnali kiértékeléssel, tüzes neonfelületen.",
+        "en": "Four short self-reflection and playful quizzes in Hungarian, with instant results and a fiery neon interface.",
+        "de": "Vier kurze Selbstreflexions- und Spaßtests auf Ungarisch mit sofortiger Auswertung und feuriger Neonoberfläche.",
+        "fr": "Quatre petits tests ludiques et de connaissance de soi en hongrois, avec résultats immédiats et interface néon flamboyante.",
+        "es": "Cuatro tests breves de autoconocimiento y entretenimiento en húngaro, con resultados al instante y una interfaz neón vibrante.",
+        "it": "Quattro brevi test di autoriflessione e svago in ungherese, con risultati immediati e un'interfaccia neon vivace.",
+        "pt": "Quatro testes curtos de autorreflexão e diversão em húngaro, com resultados imediatos e uma interface néon vibrante."
+      },
+      "detail": {
+        "hu": "Önismeret, heti terheltség, döntési stílus és játékos aurateszt: tesztenként hat kérdés, letölthető és nyomtatható eredmény. A saját összeállítású kérdéssorok nem validált pszichológiai mérőeszközök és nem adnak diagnózist; az aura szimbolikus játék. Nincs regisztráció, a válaszokat az alkalmazás nem küldi szerverre és nem menti tartósan.",
+        "en": "Self-reflection, weekly strain, decision style and a playful aura quiz: six questions each, with downloadable and printable results. These original questionnaires are not validated psychological measures and do not provide diagnoses; the aura quiz is symbolic entertainment. No registration; the app neither sends answers to a server nor saves them persistently.",
+        "de": "Selbstreflexion, Wochenbelastung, Entscheidungsstil und ein spielerischer Auratest: je sechs Fragen mit speicherbaren und druckbaren Ergebnissen. Die eigenen Fragen sind keine validierten psychologischen Messinstrumente und liefern keine Diagnose; die Aura ist symbolische Unterhaltung. Keine Registrierung; Antworten werden weder an einen Server gesendet noch dauerhaft gespeichert.",
+        "fr": "Connaissance de soi, charge de la semaine, style de décision et test d'aura ludique : six questions chacun, résultats téléchargeables et imprimables. Ces questionnaires originaux ne sont pas des mesures psychologiques validées et ne donnent aucun diagnostic ; l'aura est un jeu symbolique. Aucune inscription ; les réponses ne sont ni envoyées à un serveur ni conservées durablement.",
+        "es": "Autoconocimiento, carga semanal, estilo de decisión y un test de aura lúdico: seis preguntas cada uno, con resultados descargables e imprimibles. Los cuestionarios propios no son medidas psicológicas validadas ni ofrecen diagnósticos; el aura es un juego simbólico. Sin registro; las respuestas no se envían a un servidor ni se guardan de forma persistente.",
+        "it": "Autoriflessione, carico settimanale, stile decisionale e un test dell'aura per gioco: sei domande ciascuno, con risultati scaricabili e stampabili. Questi questionari originali non sono misure psicologiche validate e non forniscono diagnosi; l'aura è un gioco simbolico. Nessuna registrazione; le risposte non vengono inviate a un server né salvate in modo permanente.",
+        "pt": "Autorreflexão, carga semanal, estilo de decisão e um teste de aura lúdico: seis perguntas cada, com resultados para transferir e imprimir. Estes questionários originais não são medidas psicológicas validadas nem fornecem diagnósticos; a aura é um jogo simbólico. Sem registo; as respostas não são enviadas a um servidor nem guardadas permanentemente."
+      },
+      "audience": {
+        "hu": "Bárkinek, aki pár perc játékos önreflexióra kíváncsi. Az alkalmazás jelenleg magyar nyelvű.",
+        "en": "Anyone curious about a few minutes of playful self-reflection. The app is currently in Hungarian.",
+        "de": "Für alle, die sich spielerisch selbst reflektieren möchten. Die App ist derzeit auf Ungarisch.",
+        "fr": "Pour quelques minutes de réflexion sur soi, en toute légèreté. L'application est actuellement en hongrois.",
+        "es": "Para unos minutos de reflexión personal y curiosidad. La aplicación está actualmente en húngaro.",
+        "it": "Per chi desidera qualche minuto di curiosità e riflessione su di sé. L'app è attualmente in ungherese.",
+        "pt": "Para alguns minutos de curiosidade e reflexão pessoal. A aplicação está atualmente em húngaro."
+      },
+      "next": {
+        "hu": "További kérdéssorok és részletesebb, válaszokhoz igazított visszajelzések.",
+        "en": "More quizzes and more detailed feedback tailored to answers.",
+        "de": "Weitere Tests und ausführlicheres, auf Antworten abgestimmtes Feedback.",
+        "fr": "Davantage de tests et des retours plus détaillés selon les réponses.",
+        "es": "Más tests y comentarios más detallados según las respuestas.",
+        "it": "Altri test e riscontri più dettagliati in base alle risposte.",
+        "pt": "Mais testes e comentários mais detalhados adaptados às respostas."
+      }
     }
   ]
 }
-
