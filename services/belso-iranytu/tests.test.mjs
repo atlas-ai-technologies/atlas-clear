@@ -81,3 +81,15 @@ test('outline geometry is finite and palettes follow the report shares',()=>{for
 test('renderer produces 1080x1350 composition and marks the unpaid preview',()=>{const text=[];const ctx=new Proxy({measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}}),fillText:s=>text.push(s)},{get:(o,k)=>k in o?o[k]:()=>{}});const canvas={getContext:()=>ctx};const r={colors:[{name:'Arany',share:100}],headline:'Teszt',caption:'Rövid összefoglaló.',disclaimer:'Szimbolikus aura.',brand:'ATLAS TECH'};drawPortrait(canvas,{width:800,height:1000},r,{},true);assert.equal(canvas.width,1080);assert.equal(canvas.height,1350);assert(text.some(s=>s.includes('ELŐNÉZET')));});
 
 test('portrait refund revokes only the extra export, leaving the paid aura report active',async()=>{const f=await auraFixture();await f.buyPortrait();f.setPhase('COMPLETED');await f.portrait('capture');const event={id:'PORTRAIT-REFUND',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{id:'REFUND-P',supplementary_data:{related_ids:{order_id:'PORTRAITORDER0002',capture_id:'PORTRAITCAPTURE2'}}}};assert.equal((await f.call('/api/paypal/webhook',event,{noOrigin:true})).status,200);assert.equal((await f.portrait('entitlement')).status,402);assert.equal((await f.call('/api/report',{id:ID})).status,200);});
+
+test('automatic mask keeps the main person, excludes isolated specks and returns outward normals',async()=>{
+ const {extractPersonMask}=await import('../../portfolio/apps/belso-iranytu/person-mask.mjs');const w=60,h=80,values=new Float32Array(w*h);
+ for(let y=10;y<70;y++)for(let x=15;x<45;x++)values[y*w+x]=.95;values[3*w+3]=.99;
+ const mask=extractPersonMask(values,w,h);assert.equal(mask.rgba[(3*w+3)*4+3],0);assert.equal(mask.rgba[(30*w+30)*4+3],255);assert(mask.edge.length>30&&mask.edge.length<=360);assert(mask.edge.some(p=>p.x<.3&&p.nx<0));assert(mask.edge.some(p=>p.x>.7&&p.nx>0));assert(mask.edge.every(p=>Number.isFinite(p.nx)&&Number.isFinite(p.ny)));assert.equal(mask.bounds.x,.25);
+});
+test('automatic mask refuses empty, invalid and full-frame foregrounds instead of inventing an outline',async()=>{
+ const {extractPersonMask}=await import('../../portfolio/apps/belso-iranytu/person-mask.mjs');assert.throws(()=>extractPersonMask(new Float32Array(400),20,20));assert.throws(()=>extractPersonMask(new Float32Array(400).fill(1),20,20));assert.throws(()=>extractPersonMask(new Float32Array(20),20,20));
+});
+test('the same crop transform places both person mask and photo',async()=>{
+ const {photoPlacement}=await import('../../portfolio/apps/belso-iranytu/portrait.mjs');const image={width:1600,height:900};const p=photoPlacement(image,{zoom:1.4,x:.2,y:.8});assert(p.dw>=1080&&p.dh>=1130);assert.equal(p.dx,(1080-p.dw)*.2);assert.equal(p.dy,(1130-p.dh)*.8);
+});
