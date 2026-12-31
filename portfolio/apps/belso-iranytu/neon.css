@@ -24,3 +24,6 @@ body[data-mood="stress"]{--mood-a:#00ffb3;--mood-b:#00c8ff;--mood-glow:#00eeff33
 @media(prefers-reduced-motion:reduce){.human-figure{animation:none}}
 @media print{.human-scene{display:none}.identity .brand,.atlas-wordmark strong,.atlas-wordmark span,.result h3,.answer.selected:after{color:#111}.result{background:#fff;border-color:#aaa}.primary{box-shadow:none}}
 
+
+/* Let the light sketch breathe. */
+.figure-halo{opacity:.42;filter:blur(42px)}
