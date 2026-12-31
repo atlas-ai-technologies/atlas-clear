@@ -5,6 +5,7 @@ import {TESTS,validateAnswers} from '../../portfolio/apps/belso-iranytu/catalog.
 import {toggleSelection} from '../../portfolio/apps/belso-iranytu/selection.mjs';
 import {generateReport} from './report-engine.mjs';
 import {downloadableHtml,reportMarkup,auraSvg} from '../../portfolio/apps/belso-iranytu/report-view.mjs';
+import {canExportPortrait,defaultContour,colorForShare,drawPortrait} from '../../portfolio/apps/belso-iranytu/portrait.mjs';
 import {apiHandler,validatePaidOrder,PayPalClient,publicConfig,ApiError,D1Store} from './worker.mjs';
 const APP='https://atlas-ai-technologies.github.io/atlas-clear/portfolio/apps/belso-iranytu/';
 const ORIGIN=new URL(APP).origin,API='https://api.example.test';
@@ -25,8 +26,8 @@ class MemoryStore{
 function fixture(){
  const store=new MemoryStore();let phase='CREATED',createCalls=0,verify=true,override=null;
  const paypal={
-  async create(row){createCalls++;return {id:'PAYPALORDER0001',approval:'https://www.sandbox.paypal.com/checkoutnow?token=PAYPALORDER0001'};},
-  async get(id){const row=await store.byProvider(id);return override||{id,status:phase,purchase_units:[{custom_id:row.id,payee:{merchant_id:'MERCHANT1'},amount:{currency_code:'HUF',value:'490'},payments:{captures:phase==='COMPLETED'?[{id:'CAPTURE1',status:'COMPLETED',amount:{currency_code:'HUF',value:'490'}}]:[]}}]};},
+  async create(row){createCalls++;const id=row.kind==='portrait'?'PORTRAITORDER0002':'PAYPALORDER0001';return {id,approval:'https://www.sandbox.paypal.com/checkoutnow?token='+id};},
+  async get(id){const row=await store.byProvider(id);return override||{id,status:phase,purchase_units:[{custom_id:row.id,payee:{merchant_id:'MERCHANT1'},amount:{currency_code:'HUF',value:'490'},payments:{captures:phase==='COMPLETED'?[{id:row.kind==='portrait'?'PORTRAITCAPTURE2':'CAPTURE1',status:'COMPLETED',amount:{currency_code:'HUF',value:'490'}}]:[]}}]};},
   async capture(){phase='COMPLETED';},
   async verifyWebhook(){return verify;}
  };
@@ -61,3 +62,22 @@ test('PayPal order amount and receiver are server-owned, not browser values',asy
 test('D1 compare-and-swap refuses stale updates',async()=>{const fake={prepare(){return {bind(){return {async run(){return {meta:{changes:0}};}};}};}};const s=new D1Store(fake);await assert.rejects(()=>s.save({id:ID,_rev:1,expiresAt:1}),e=>e.status===409);});
 
 test('refund resource up-link maps to the original capture without order metadata',async()=>{const f=fixture();await f.checkout();f.setPhase('COMPLETED');await f.call('/api/capture',{id:ID});const event={id:'EVENT-UP',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{id:'REFUND2',links:[{rel:'up',href:'https://api-m.sandbox.paypal.com/v2/payments/captures/CAPTURE1'}]}};assert.equal((await f.call('/api/paypal/webhook',event,{noOrigin:true})).status,200);assert.equal((await f.store.get(ID)).status,'revoked');});
+
+const PORTRAIT_ID='22222222-2222-4222-8222-222222222222',PORTRAIT_TOKEN='b'.repeat(64),PHOTO_HASH='c'.repeat(64);
+async function auraFixture(){
+ const f=fixture();await f.call('/api/checkout',{id:ID,testId:'aura',answers:answers('aura'),consent:true});f.setPhase('COMPLETED');assert.equal((await f.call('/api/capture',{id:ID})).status,200);
+ f.setPhase('CREATED');f.buyPortrait=()=>f.call('/api/portrait/checkout',{id:PORTRAIT_ID,parentId:ID,photoHash:PHOTO_HASH,portraitToken:PORTRAIT_TOKEN,consent:true});
+ f.portrait=(path,hash=PHOTO_HASH)=>f.call('/api/portrait/'+path,{id:PORTRAIT_ID,photoHash:hash},{token:PORTRAIT_TOKEN});return f;
+}
+test('paid aura report does not include free portrait entitlement',async()=>{const f=await auraFixture();assert.equal((await f.call('/api/portrait/entitlement',{id:ID,photoHash:PHOTO_HASH})).status,403);});
+test('portrait checkout requires a paid aura parent, not another quiz',async()=>{const f=fixture();await f.checkout();f.setPhase('COMPLETED');await f.call('/api/capture',{id:ID});const r=await f.call('/api/portrait/checkout',{id:PORTRAIT_ID,parentId:ID,photoHash:PHOTO_HASH,portraitToken:PORTRAIT_TOKEN,consent:true});assert.equal(r.status,403);});
+test('portrait is separately locked until its own completed payment',async()=>{const f=await auraFixture();assert.equal((await f.buyPortrait()).status,200);assert.equal((await f.portrait('entitlement')).status,402);f.setPhase('APPROVED');const r=await f.portrait('capture');assert.equal(r.status,200);assert(r.data.entitlement.verified);assert.equal(r.data.entitlement.photoHash,PHOTO_HASH);assert.equal(r.data.entitlement.parentId,ID);assert.equal(r.data.entitlement.colors.reduce((s,c)=>s+c.share,0),100);assert.equal(f.createCalls(),2);});
+test('portrait payment is bound to the photo and cannot unlock another product',async()=>{const f=await auraFixture();await f.buyPortrait();f.setPhase('COMPLETED');assert.equal((await f.portrait('capture','d'.repeat(64))).status,403);assert.equal((await f.call('/api/capture',{id:PORTRAIT_ID},{token:PORTRAIT_TOKEN})).status,403);assert.equal((await f.call('/api/portrait/capture',{id:PORTRAIT_ID,photoHash:PHOTO_HASH},{token:'e'.repeat(64)})).status,403);});
+test('parent refund disables portrait access too',async()=>{const f=await auraFixture();await f.buyPortrait();f.setPhase('COMPLETED');await f.portrait('capture');const row=await f.store.get(ID);row.status='revoked';await f.store.save(row);assert.equal((await f.portrait('entitlement')).status,403);});
+test('portrait records contain a fingerprint, never photo pixels or base answers',async()=>{const f=await auraFixture();await f.buyPortrait();const row=await f.store.get(PORTRAIT_ID);assert.equal(row.photoHash,PHOTO_HASH);assert.equal(row.kind,'portrait');assert.equal(row.photo,undefined);assert.equal(row.blob,undefined);assert.equal(row.answers,undefined);});
+test('portrait create remains idempotent and uses its own return URL',async()=>{const f=await auraFixture();await f.buyPortrait();await f.buyPortrait();assert.equal(f.createCalls(),2);let seen;const client=new PayPalClient(env(),async(url,o)=>{if(url.endsWith('/oauth2/token'))return Response.json({access_token:'test'});seen=JSON.parse(o.body);return Response.json({id:'P3',links:[{rel:'payer-action',href:'https://www.sandbox.paypal.com/checkoutnow?token=P3'}]});});await client.create({id:PORTRAIT_ID,kind:'portrait'});assert.equal(seen.purchase_units[0].amount.value,'490');assert(seen.purchase_units[0].description.includes('auraportré'));assert(seen.payment_source.paypal.experience_context.return_url.includes('portrait_receipt='));});
+test('portrait export guard requires matching paid license, photo and parent',()=>{const l={verified:true,photoHash:PHOTO_HASH,parentId:ID,expiresAt:200};assert(canExportPortrait(l,PHOTO_HASH,ID,100));assert(!canExportPortrait(null,PHOTO_HASH,ID,100));assert(!canExportPortrait(l,'d'.repeat(64),ID,100));assert(!canExportPortrait(l,PHOTO_HASH,PORTRAIT_ID,100));assert(!canExportPortrait(l,PHOTO_HASH,ID,300));});
+test('outline geometry is finite and palettes follow the report shares',()=>{for(const mode of ['portrait','body'])assert(defaultContour(mode).every(p=>p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)));assert.equal(colorForShare([{share:0},{share:100}],.5),'#69ff48');});
+test('renderer produces 1080x1350 composition and marks the unpaid preview',()=>{const text=[];const ctx=new Proxy({measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}}),fillText:s=>text.push(s)},{get:(o,k)=>k in o?o[k]:()=>{}});const canvas={getContext:()=>ctx};const r={colors:[{name:'Arany',share:100}],headline:'Teszt',caption:'Rövid összefoglaló.',disclaimer:'Szimbolikus aura.',brand:'ATLAS TECH'};drawPortrait(canvas,{width:800,height:1000},r,{},true);assert.equal(canvas.width,1080);assert.equal(canvas.height,1350);assert(text.some(s=>s.includes('ELŐNÉZET')));});
+
+test('portrait refund revokes only the extra export, leaving the paid aura report active',async()=>{const f=await auraFixture();await f.buyPortrait();f.setPhase('COMPLETED');await f.portrait('capture');const event={id:'PORTRAIT-REFUND',event_type:'PAYMENT.CAPTURE.REFUNDED',resource:{id:'REFUND-P',supplementary_data:{related_ids:{order_id:'PORTRAITORDER0002',capture_id:'PORTRAITCAPTURE2'}}}};assert.equal((await f.call('/api/paypal/webhook',event,{noOrigin:true})).status,200);assert.equal((await f.portrait('entitlement')).status,402);assert.equal((await f.call('/api/report',{id:ID})).status,200);});

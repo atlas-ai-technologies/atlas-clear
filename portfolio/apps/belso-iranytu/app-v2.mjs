@@ -1,10 +1,12 @@
+import {mountPortraitEditor,purgePhotos} from './portrait.mjs?v=1';
 import {toggleSelection} from './selection.mjs?v=2';
 import {TESTS,PRICE,VERSION,getTest,validateAnswers} from './catalog.mjs?v=2';
 import {escapeHtml,reportMarkup,downloadableHtml,reportText} from './report-view.mjs?v=2';
 function makeReceipt(){return {id:crypto.randomUUID(),token:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')};}
 function createApp(){
+ purgePhotos().catch(()=>{});
  const app=document.getElementById('app'),status=document.getElementById('status-message'),key='atlas-iranytu-v2';
- let state={screen:'home',testId:null,step:0,answers:{},receipts:{},report:null,preview:false},config={ready:false,preview:false,emailReady:false,price:PRICE},busy=false;
+ let state={screen:'home',testId:null,step:0,answers:{},receipts:{},report:null,preview:false},config={ready:false,preview:false,emailReady:false,price:PRICE},busy=false,portraitController=null,portraitEpoch=0;
  let apiBase=window.ATLAS_CONFIG?.apiBase||(['127.0.0.1','localhost'].includes(location.hostname)?location.origin:'');
  try{const u=apiBase?new URL(apiBase):null;if(u&&u.protocol!=='https:'&&!['127.0.0.1','localhost'].includes(u.hostname))apiBase='';}catch{apiBase='';}
  try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved&&saved.version===VERSION)state={...state,...saved.state,report:null};}catch{}
@@ -17,6 +19,7 @@ function createApp(){
   try{const r=await fetch(apiBase.replace(/\/$/,'')+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(receipt?{Authorization:'Bearer '+receipt.token}:{})},body:body?JSON.stringify(body):undefined,signal:controller.signal,credentials:'omit',cache:'no-store'});let d;try{d=await r.json();}catch{throw new Error('A szolgáltatás válasza most nem olvasható.');}if(!r.ok)throw new Error(d.error||'A kérés most nem teljesíthető.');return d;}finally{clearTimeout(timer);}
  }
  function render(){
+  portraitEpoch++;portraitController?.dispose();portraitController=null;
   document.body.dataset.mood=state.testId||'';
   if(state.screen==='home')home();
   if(state.screen==='intro')intro();
@@ -26,7 +29,7 @@ function createApp(){
   save();
  }
  function home(){
-  app.innerHTML=`<section class="hero"><div><span class="eyebrow">ATLAS TECH · Egy kis idő önmagadra</span><h1>Fedezd fel,<br><em>mi rejlik benned.</em></h1><p>Négy rövid teszt, több nézőpont.<br>Válaszolj a saját tempódban, és kérj részletes, személyre szabott visszajelzést.</p><div class="hero-facts"><span>10 kérdés / teszt</span><span>1–2 válasz / kérdés</span><span>490 Ft / kiértékelés</span></div>${notice()}</div><figure class="human-scene"><div class="figure-halo" aria-hidden="true"></div><img class="human-figure" src="atlas-flaming-aura.png" width="1254" height="1254" alt="Lebegő férfialak sokszínű lángaurában, a homlokán és a tenyereiben zárt fényháromszöggel összekötött szemekkel." fetchpriority="high"><figcaption>ATLAS TECH · BELSŐ IRÁNYTŰ</figcaption></figure></section><div class="sectiontitle"><h2>Melyik teszt szól most hozzád?</h2><span>Körülbelül 3–4 perc tesztenként</span></div><section class="cards">${TESTS.map(test=>`<article class="card"><div class="icon" aria-hidden="true">${test.icon}</div><span class="eyebrow">${e(test.category)}</span><h3>${e(test.name)}</h3><p>${e(test.description)}</p><div class="meta"><span>10 kérdés · 490 Ft / kiértékelés</span></div><div class="card-actions"><button class="primary" data-action="intro" data-test="${test.id}">Megnézem a tesztet</button><button class="quiet" data-action="share" data-test="${test.id}">Megosztom</button></div></article>`).join('')}</section><section class="how-it-works"><h2>Így működik</h2><div class="steps"><div><h3>Válassz és válaszolj</h3><p>A kérdések kitöltése díjmentes. Kérdésenként egy vagy két választ jelölhetsz.</p></div><div><h3>Kérd a kiértékelést</h3><p>Egy teszt részletes eredménye egyszeri 490 Ft. Nincs előfizetés.</p></div><div><h3>Vidd magaddal</h3><p>Sikeres fizetés után megnyithatod és letöltheted. A dokumentum nyomtatható, PDF-ként is menthető.</p></div></div></section><section class="faq"><h2>Amit érdemes tudnod</h2><details><summary>Mit kapok a kiértékelésben?</summary><p>Részletes értelmezést, a választásaidhoz kapcsolódó példákat, erősségeket, figyelmi szempontokat és három kipróbálható tanácsot. Az auratesztnél a kapott színkeverékből lobogó, szimbolikus auraképet is.</p></details><details><summary>Ez pszichológiai diagnózis?</summary><p>Nem. Saját összeállítású önismereti kérdéssorok, nem validált pszichológiai mérőeszközök. Az aurateszt szimbolikus, szórakoztató játék.</p></details><details><summary>Biztosan csak egyszer fizetek?</summary><p>Egy kiválasztott teszt kiértékelése 490 Ft. Nincs ismétlődő díj vagy előfizetés. A megvásárolt eredmény 30 napig érhető el online, a letöltött dokumentumot megtarthatod.</p></details></section><p class="note">A válaszok a kitöltés alatt ebben a böngészőlapban maradnak. A fizetési folyamat indításakor, a jóváhagyásoddal kerülnek a kiértékelést készítő szerverre. Nem használjuk őket reklámcélzásra.</p>`;
+  app.innerHTML=`<section class="hero"><div><span class="eyebrow">ATLAS TECH · Egy kis idő önmagadra</span><h1>Fedezd fel,<br><em>mi rejlik benned.</em></h1><p>Négy rövid teszt, több nézőpont.<br>Válaszolj a saját tempódban, és kérj részletes, személyre szabott visszajelzést.</p><div class="hero-facts"><span>10 kérdés / teszt</span><span>1–2 válasz / kérdés</span><span>490 Ft / kiértékelés</span></div>${notice()}</div><figure class="human-scene"><div class="figure-halo" aria-hidden="true"></div><img class="human-figure" src="atlas-flaming-aura.png" width="1254" height="1254" alt="Lebegő férfialak sokszínű lángaurában, a homlokán és a tenyereiben zárt fényháromszöggel összekötött szemekkel." fetchpriority="high"><figcaption>ATLAS TECH · BELSŐ IRÁNYTŰ</figcaption></figure></section><div class="sectiontitle"><h2>Melyik teszt szól most hozzád?</h2><span>Körülbelül 3–4 perc tesztenként</span></div><section class="cards">${TESTS.map(test=>`<article class="card"><div class="icon" aria-hidden="true">${test.icon}</div><span class="eyebrow">${e(test.category)}</span><h3>${e(test.name)}</h3><p>${e(test.description)}</p><div class="meta"><span>10 kérdés · 490 Ft / kiértékelés</span></div><div class="card-actions"><button class="primary" data-action="intro" data-test="${test.id}">Megnézem a tesztet</button><button class="quiet" data-action="share" data-test="${test.id}">Megosztom</button></div></article>`).join('')}</section><section class="how-it-works"><h2>Így működik</h2><div class="steps"><div><h3>Válassz és válaszolj</h3><p>A kérdések kitöltése díjmentes. Kérdésenként egy vagy két választ jelölhetsz.</p></div><div><h3>Kérd a kiértékelést</h3><p>Egy teszt részletes eredménye egyszeri 490 Ft. Nincs előfizetés.</p></div><div><h3>Vidd magaddal</h3><p>Sikeres fizetés után megnyithatod és letöltheted. A dokumentum nyomtatható, PDF-ként is menthető. Az aurateszt után külön +490 Ft-ért fotós auraportré is kérhető, saját képpel és rövid összefoglalóval.</p></div></div></section><section class="faq"><h2>Amit érdemes tudnod</h2><details><summary>Mit kapok a kiértékelésben?</summary><p>Részletes értelmezést, a választásaidhoz kapcsolódó példákat, erősségeket, figyelmi szempontokat és három kipróbálható tanácsot. Az auratesztnél a kapott színkeverékből lobogó, szimbolikus auraképet is. Külön választható extra a saját fotós auraportré +490 Ft/kép áron, vízjeles előnézettel, külön fizetés után letölthető PNG-vel. <a href="portrait-example.html">Kipróbálom a fiktív portré-bemutatót</a>.</p></details><details><summary>Ez pszichológiai diagnózis?</summary><p>Nem. Saját összeállítású önismereti kérdéssorok, nem validált pszichológiai mérőeszközök. Az aurateszt szimbolikus, szórakoztató játék.</p></details><details><summary>Biztosan csak egyszer fizetek?</summary><p>Egy kiválasztott teszt kiértékelése 490 Ft. Nincs ismétlődő díj vagy előfizetés. A megvásárolt eredmény 30 napig érhető el online, a letöltött dokumentumot megtarthatod.</p></details></section><p class="note">A válaszok a kitöltés alatt ebben a böngészőlapban maradnak. A fizetési folyamat indításakor, a jóváhagyásoddal kerülnek a kiértékelést készítő szerverre. Nem használjuk őket reklámcélzásra.</p>`;
  }
  function intro(){
   const test=t();if(!test){state.screen='home';return home();}
@@ -44,6 +47,12 @@ function createApp(){
  function result(){
   if(!state.report){state.screen='home';return home();}
   app.innerHTML=`<div class="report-toolbar no-print"><button class="quiet" data-action="home">Vissza a tesztekhez</button><span>${state.preview?'Belső bemutató – nem fizetett eredmény':'A kiértékelésed elkészült'}</span></div>${reportMarkup(state.report)}<div class="report-tools no-print"><button class="primary" data-action="download">Dokumentum letöltése</button><button class="quiet" data-action="text">Szöveges változat</button><button class="quiet" data-action="print">Nyomtatás / PDF</button>${config.emailReady&&!state.preview?'<button class="quiet" data-action="email-form">E-mailben kérem</button>':''}</div><div id="email-form"></div><p class="small-note no-print">A dokumentum HTML-formátumú: böngészőben megnyitható, internet nélkül is olvasható. PDF-hez válaszd a nyomtatásnál a Mentés PDF-ként lehetőséget.</p>`;
+  if(state.report.testId==='aura'){
+   const container=document.createElement('div');container.id='portrait-addon';app.append(container);
+   const epoch=portraitEpoch,capture=!!state.capturePortrait;state.capturePortrait=false;
+   mountPortraitEditor({container,report:state.report,baseReceipt:state.preview?null:state.currentReceipt,config,api,resumeReceipt:state.portraitReceipt||null,captureOnResume:capture,onReceipt:receipt=>{state.portraitReceipt=receipt;state.receipts[receipt.id]=receipt;save();}}).then(controller=>{if(epoch!==portraitEpoch)controller.dispose();else portraitController=controller;}).catch(error=>say(error.message));
+  }
+
  }
  function go(screen){state.screen=screen;say('');render();window.scrollTo({top:0,behavior:'instant'});app.querySelector('h1,h2')?.focus({preventScroll:true});}
  async function share(id){
@@ -65,6 +74,14 @@ function createApp(){
   say('A fizetés ellenőrzése…');
   try{const d=await api('/api/capture',{id},receipt);state.currentReceipt=receipt;state.report=d.report;state.preview=false;go('report');if(d.emailStatus==='sent')say('A kiértékelést e-mailben is elküldtük.');if(d.emailStatus==='retry')say('A kiértékelés letölthető. Az e-mailes küldést most újra kell próbálni.');history.replaceState(null,'',location.pathname);}catch(error){state.screen='paywall';render();say(error.message+' Újabb fizetés helyett válaszd a fizetés ellenőrzését.');const button=document.createElement('button');button.className='quiet';button.textContent='Fizetés ellenőrzése újra';button.addEventListener('click',()=>restore(id));app.append(button);}
  }
+
+ async function restorePortrait(id,capture){
+  const receipt=state.receipts[id],parent=receipt&&state.receipts[receipt.parentId];
+  if(!receipt||receipt.kind!=='portrait'||!parent){go('home');say('Ezen a böngészőlapon nem található az auraportré hozzáférési kódja. Újabb fizetés helyett keresd az ügyfélszolgálatot.');return;}
+  try{const d=await api('/api/report',{id:parent.id},parent);state.currentReceipt=parent;state.portraitReceipt=receipt;state.capturePortrait=capture;state.report=d.report;state.preview=false;go('report');history.replaceState(null,'',location.pathname);if(!capture)say('Az auraportré fizetését megszakítottad. Nem történt új feloldás.');}
+  catch(error){go('home');say(error.message);}
+ }
+
  app.addEventListener('change',event=>{
   if(event.target.name!=='answer')return;
   const questionId=t().questions[state.step].id,id=event.target.value;state.answers[questionId]=toggleSelection(state.answers[questionId]||[],id);render();app.querySelector(`input[name="answer"][value="${id}"]`)?.focus();
@@ -74,7 +91,7 @@ function createApp(){
   const action=button.dataset.action;
   if(action==='home'){state.testId=null;go('home');}
   if(action==='intro'){state.testId=button.dataset.test;go('intro');}
-  if(action==='start'){state.answers={};state.step=0;state.currentReceipt=null;state.report=null;go('question');}
+  if(action==='start'){state.answers={};state.step=0;state.currentReceipt=null;state.portraitReceipt=null;state.report=null;go('question');}
   if(action==='leave'){go('home');}
   if(action==='back'){state.step=Math.max(0,state.step-1);go('question');}
   if(action==='next'){if(!(state.answers[t().questions[state.step].id]||[]).length)return;if(state.step<9){state.step++;go('question');}else go('paywall');}
@@ -92,6 +109,8 @@ function createApp(){
  (async()=>{
   if(apiBase){try{config=await api('/api/config');}catch{config={...config,ready:false};}}
   const params=new URLSearchParams(location.search),receipt=params.get('receipt'),cancel=params.get('cancel'),test=params.get('test');
+  const portraitReceipt=params.get('portrait_receipt'),portraitCancel=params.get('portrait_cancel');
+  if(portraitReceipt||portraitCancel){render();await restorePortrait(portraitReceipt||portraitCancel,!!portraitReceipt);return;}
   if(receipt){render();await restore(receipt);return;}
   if(cancel&&state.currentReceipt){state.screen='paywall';render();say('A fizetést megszakítottad. Nem nyitottunk meg kiértékelést.');return;}
   if(test&&getTest(test)){state.testId=test;state.screen='intro';}

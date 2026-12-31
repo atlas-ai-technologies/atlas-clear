@@ -6,7 +6,7 @@ export function publicConfig(env,request){
  const required=['PAYPAL_CLIENT_ID','PAYPAL_CLIENT_SECRET','PAYPAL_MERCHANT_ID','PAYPAL_WEBHOOK_ID','FRONTEND_URL','SELLER_NAME','SELLER_ADDRESS','SELLER_EMAIL','TERMS_URL','PRIVACY_URL'];
  const safeUrl=value=>{try{return new URL(value).protocol==='https:';}catch{return false;}};
  const ready=[env.FRONTEND_URL,env.TERMS_URL,env.PRIVACY_URL].every(safeUrl)&&env.PAYMENTS_ENABLED==='true'&&env.LEGAL_APPROVED==='true'&&!!env.DB&&required.every(k=>!!env[k])&&['live','sandbox'].includes(env.PAYPAL_ENV);
- return {price:{value:'490',currency:'HUF',label:'490 Ft'},ready,preview,sandbox:env.PAYPAL_ENV==='sandbox',emailReady:!!(env.RESEND_API_KEY&&env.EMAIL_FROM),seller:ready?{name:env.SELLER_NAME,email:env.SELLER_EMAIL,address:env.SELLER_ADDRESS}:null,termsUrl:ready?env.TERMS_URL:null,privacyUrl:ready?env.PRIVACY_URL:null};
+ return {price:{value:'490',currency:'HUF',label:'490 Ft'},portraitPrice:{value:'490',currency:'HUF',label:'+490 Ft / kép'},portraitReady:ready,ready,preview,sandbox:env.PAYPAL_ENV==='sandbox',emailReady:!!(env.RESEND_API_KEY&&env.EMAIL_FROM),seller:ready?{name:env.SELLER_NAME,email:env.SELLER_EMAIL,address:env.SELLER_ADDRESS}:null,termsUrl:ready?env.TERMS_URL:null,privacyUrl:ready?env.PRIVACY_URL:null};
 }
 export class ApiError extends Error{constructor(status,message){super(message);this.status=status;}}
 export async function readJson(request,limit=16384){
@@ -35,8 +35,8 @@ export class PayPalClient{
  }
  async create(row){
   const base=new URL(this.env.FRONTEND_URL);if(base.protocol!=='https:')throw new ApiError(503,'A fizetés még nincs beállítva.');
-  const success=new URL(base);success.searchParams.set('receipt',row.id);const cancel=new URL(base);cancel.searchParams.set('cancel',row.id);
-  const order=await this.call('/v2/checkout/orders',{method:'POST',idempotency:row.id+'-create',body:{intent:'CAPTURE',purchase_units:[{custom_id:row.id,invoice_id:row.id,description:'Belső Iránytű – egy teszt részletes kiértékelése',amount:{currency_code:'HUF',value:'490'},payee:{merchant_id:this.env.PAYPAL_MERCHANT_ID}}],payment_source:{paypal:{experience_context:{brand_name:'ATLAS TECH',user_action:'PAY_NOW',shipping_preference:'NO_SHIPPING',return_url:success.href,cancel_url:cancel.href}}}}});
+  const success=new URL(base);success.searchParams.set(row.kind==='portrait'?'portrait_receipt':'receipt',row.id);const cancel=new URL(base);cancel.searchParams.set(row.kind==='portrait'?'portrait_cancel':'cancel',row.id);
+  const order=await this.call('/v2/checkout/orders',{method:'POST',idempotency:row.id+'-create',body:{intent:'CAPTURE',purchase_units:[{custom_id:row.id,invoice_id:row.id,description:row.kind==='portrait'?'Belső Iránytű – auraportré egy fotóhoz':'Belső Iránytű – egy teszt részletes kiértékelése',amount:{currency_code:'HUF',value:'490'},payee:{merchant_id:this.env.PAYPAL_MERCHANT_ID}}],payment_source:{paypal:{experience_context:{brand_name:'ATLAS TECH',user_action:'PAY_NOW',shipping_preference:'NO_SHIPPING',return_url:success.href,cancel_url:cancel.href}}}}});
   const approval=order.links?.find(l=>['payer-action','approve'].includes(l.rel))?.href;let parsed;try{parsed=new URL(approval);}catch{throw new ApiError(503,'Nem jött létre a fizetési oldal.');}
   const host=this.env.PAYPAL_ENV==='live'?'www.paypal.com':'www.sandbox.paypal.com';if(parsed.protocol!=='https:'||parsed.hostname!==host||!order.id)throw new ApiError(503,'Érvénytelen fizetési cél.');
   return {id:order.id,approval:parsed.href};
@@ -129,15 +129,45 @@ export async function apiHandler(request,env,services={}){
    const key=Array.from(new Uint8Array(ip),b=>b.toString(16).padStart(2,'0')).join('');
    if(!(await store.allowed('checkout:'+key,12,now)))throw new ApiError(429,'Túl sok próbálkozás. Kérjük, próbáld később.');
    let row=await store.get(body.id);
-   if(row&&(row.tokenHash!==hash||row.testId!==body.testId||JSON.stringify(row.answers)!==JSON.stringify(answers)))throw new ApiError(409,'A rendeléshez más válaszok tartoznak.');
+   if(row&&(row.kind==='portrait'||row.tokenHash!==hash||row.testId!==body.testId||JSON.stringify(row.answers)!==JSON.stringify(answers)))throw new ApiError(409,'A rendeléshez más válaszok tartoznak.');
    if(!row){row={id:body.id,tokenHash:hash,testId:body.testId,answers,status:'pending',createdAt:now,expiresAt:now+30*86400000,email:body.email||null,emailSent:false,consentAt:now,termsVersion:'2026-12-31',version:VERSION,providerId:null};await store.insert(row);row=await store.get(body.id);if(row.tokenHash!==hash)throw new ApiError(409,'A rendelésazonosító már használatban van.');}
    if(row.status==='revoked'||row.expiresAt<now)throw new ApiError(410,'Ez a rendelés már nem aktív.');
    if(row.status==='paid')return response({id:row.id,paid:true});
    if(!row.providerId){const payment=await paypal.create(row);row.providerId=payment.id;row.approval=payment.approval;await store.save(row);}
    return response({id:row.id,approvalUrl:row.approval});
   }
+
+  if(['/api/portrait/checkout','/api/portrait/capture','/api/portrait/entitlement'].includes(url.pathname)){
+   if(url.pathname==='/api/portrait/checkout'){
+    if(!config.ready)throw new ApiError(503,'Az auraportré vásárlása még nem aktív. Nem történt terhelés.');
+    const parent=await authorizeReceipt(request,body.parentId,store,now);
+    if(parent.kind==='portrait'||parent.testId!=='aura'||parent.status!=='paid')throw new ApiError(403,'Az auraportré megvásárolt aurateszt-kiértékeléshez kérhető.');
+    if(!validId(body.id)||body.consent!==true||typeof body.photoHash!=='string'||!/^[a-f0-9]{64}$/.test(body.photoHash))throw new ApiError(400,'Válassz fotót, és jelöld a külön vásárlás jóváhagyását.');
+    const hash=await tokenHash(body.portraitToken);
+    if(!(await store.allowed('portrait:'+parent.id,8,now)))throw new ApiError(429,'Túl sok próbálkozás. Kérjük, próbáld később.');
+    let row=await store.get(body.id);
+    if(row&&(row.kind!=='portrait'||row.parentId!==parent.id||row.photoHash!==body.photoHash||row.tokenHash!==hash))throw new ApiError(409,'Ehhez a rendeléshez más fotó vagy teszt tartozik.');
+    if(!row){row={id:body.id,kind:'portrait',parentId:parent.id,photoHash:body.photoHash,tokenHash:hash,status:'pending',createdAt:now,expiresAt:Math.min(parent.expiresAt,now+30*86400000),email:null,emailSent:false,consentAt:now,termsVersion:'2026-12-31',providerId:null};await store.insert(row);row=await store.get(body.id);if(row.tokenHash!==hash)throw new ApiError(409,'A rendelésazonosító már használatban van.');}
+    if(row.status==='revoked'||row.expiresAt<now)throw new ApiError(410,'Ez az auraportré-rendelés már nem aktív.');
+    if(row.status==='paid')return response({id:row.id,paid:true});
+    if(!row.providerId){const payment=await paypal.create(row);row.providerId=payment.id;row.approval=payment.approval;await store.save(row);}
+    return response({id:row.id,approvalUrl:row.approval});
+   }
+   let row=await authorizeReceipt(request,body.id,store,now);
+   if(row.kind!=='portrait')throw new ApiError(403,'Ez nem auraportré-rendelés.');
+   if(body.photoHash!==row.photoHash)throw new ApiError(403,'A vásárlás másik fotóhoz tartozik. Töltsd be az eredeti képet.');
+   const parent=await store.get(row.parentId);
+   if(!parent||parent.kind==='portrait'||parent.testId!=='aura'||parent.status!=='paid'||parent.expiresAt<now)throw new ApiError(403,'Az eredeti aurateszt hozzáférése már nem aktív.');
+   if(!row.providerId)throw new ApiError(402,'Az auraportré fizetése még nem indult el.');
+   if(url.pathname==='/api/portrait/capture')row=await reconcile(row,paypal,env,store,{capture:true});
+   if(row.status!=='paid')throw new ApiError(402,'A megosztható kép a külön fizetés után nyílik meg.');
+   const currentParent=await store.get(row.parentId);if(!currentParent||currentParent.status!=='paid'||currentParent.expiresAt<now)throw new ApiError(403,'Az eredeti aurateszt hozzáférése már nem aktív.');
+   return response({entitlement:portraitEntitlement(row,currentParent)});
+  }
+
   if(['/api/capture','/api/report','/api/email'].includes(url.pathname)){
    let row=await authorizeReceipt(request,body.id,store,now);
+   if(row.kind==='portrait')throw new ApiError(403,'Az auraportré külön hozzáférést használ.');
    if(!row.providerId)throw new ApiError(402,'A fizetés még nem indult el.');
    if(url.pathname==='/api/capture')row=await reconcile(row,paypal,env,store,{capture:true});
    if(row.status!=='paid')throw new ApiError(402,'A kiértékelés sikeres fizetés után nyílik meg.');
@@ -154,4 +184,5 @@ export async function apiHandler(request,env,services={}){
   throw new ApiError(404,'Nem található.');
  }catch(error){return response({error:error instanceof ApiError?error.message:'A kérés most nem teljesíthető. Kérjük, próbáld újra.'},error instanceof ApiError?error.status:500);}
 }
+export function portraitEntitlement(row,parent){const r=generateReport('aura',parent.answers,{date:new Date(parent.createdAt).toISOString().slice(0,10)}),rank=r.colors.map((c,i)=>({...c,index:i})).sort((a,b)=>b.share-a.share||a.index-b.index),top=rank.slice(0,2);return {id:row.id,parentId:parent.id,photoHash:row.photoHash,verified:true,colors:r.colors,headline:'Az én aurám színvilága',caption:top.map(c=>c.name+' '+c.share+'%').join(' · ')+'. '+r.dimensions[rank[0].index].interpretation.split('. ')[0]+'.',disclaimer:'Szimbolikus aura a tesztválaszaim alapján.',brand:'ATLAS TECH · Belső Iránytű',expiresAt:row.expiresAt};}
 export default {fetch:apiHandler,async scheduled(event,env){if(env.DB)await new D1Store(env.DB).cleanup(Date.now());}};
