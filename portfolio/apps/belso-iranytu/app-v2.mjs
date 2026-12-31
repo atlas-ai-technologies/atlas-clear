@@ -1,4 +1,4 @@
-import {mountPortraitEditor,purgePhotos} from './portrait.mjs?v=volume-1';
+import {mountPortraitEditor,purgePhotos} from './portrait.mjs?v=volume-2';
 import {toggleSelection} from './selection.mjs?v=2';
 import {TESTS,PRICE,VERSION,getTest,validateAnswers} from './catalog.mjs?v=2';
 import {escapeHtml,reportMarkup,downloadableHtml,reportText} from './report-view.mjs?v=2';

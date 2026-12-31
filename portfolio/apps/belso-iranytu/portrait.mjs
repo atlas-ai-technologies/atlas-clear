@@ -80,7 +80,7 @@ export async function mountPortraitEditor({container,report,baseReceipt,config,a
  function syncControls(){for(const input of container.querySelectorAll('[data-setting]'))input.value=settings[input.dataset.setting]??input.defaultValue;el('[data-background]').value=settings.background||'cosmic';}
  async function automatic(){
   if(!image||working||disposed)return;const id=requestId,currentImage=image;working=true;draw();el('.portrait-auto-status').textContent='Alak felismerése ezen az eszközön…';say('Az első alkalommal a képfeldolgozó modell betöltése néhány másodpercig tarthat.');
-  try{const matte=await segmentPerson(currentImage);if(disposed||id!==requestId)return;settings.matte=matte;settings.mode='auto';settings.drawing=false;el('[data-portrait="finish-outline"]').hidden=true;el('.portrait-auto-status').textContent='✓ Automatikus körvonal elkészült';say('Elkészült az auraportréd előnézete. A színeket a teszted adja, a lángok a körvonaladat követik.');}
+  try{const matte=await segmentPerson(currentImage);if(disposed||id!==requestId)return;settings.matte=matte;settings.mode='auto';if(matte.bounds.y+matte.bounds.height>.98){settings.y=1;syncControls();}settings.drawing=false;el('[data-portrait="finish-outline"]').hidden=true;el('.portrait-auto-status').textContent='✓ Automatikus körvonal elkészült';say('Elkészült az auraportréd előnézete. A színeket a teszted adja, a lángok a körvonaladat követik.');}
   catch(error){if(disposed||id!==requestId)return;settings.mode='portrait';el('.portrait-auto-status').textContent='Kézi finomítás szükséges';el('.portrait-refine').open=true;say(error.message||'Az automatikus körvonal ezen az eszközön nem érhető el. Válassz kézi körvonalat.');}
   finally{if(!disposed&&id===requestId){working=false;draw();}}
  }
