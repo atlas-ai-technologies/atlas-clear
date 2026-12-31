@@ -1,6 +1,6 @@
 import {mountPortraitEditor,purgePhotos} from './portrait.mjs?v=volume-2';
-import {toggleSelection} from './selection.mjs?v=2';
-import {TESTS,PRICE,VERSION,getTest,validateAnswers} from './catalog.mjs?v=2';
+import {toggleSelection,beginTestAttempt} from './selection.mjs?v=tests-1';
+import {TESTS,PRICE,VERSION,getTest,validateAnswers} from './catalog.mjs?v=tests-1';
 import {escapeHtml,reportMarkup,downloadableHtml,reportText} from './report-view.mjs?v=2';
 function makeReceipt(){return {id:crypto.randomUUID(),token:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')};}
 function createApp(){
@@ -33,7 +33,7 @@ function createApp(){
  }
  function intro(){
   const test=t();if(!test){state.screen='home';return home();}
-  app.innerHTML=`<section class="panel"><button class="quiet" data-action="home">Vissza a tesztekhez</button><p class="eyebrow">${e(test.category)}</p><h1>${e(test.name)}</h1><p class="lead">${e(test.description)}</p><div class="intro-points"><p><b>10 kérdés, körülbelül 3–4 perc.</b> Minden kérdésnél egy vagy két választ jelölhetsz.</p><p><b>A kitöltés díjmentes.</b> A részletes kiértékelés egyszeri <b>490 Ft</b>, sikeres PayPal-fizetés után nyílik meg.</p><p>A magasabb arány nem jobb vagy rosszabb eredmény. A saját tapasztalatodhoz illő válaszokat keresd.</p></div>${notice()}<div class="actions"><button class="primary" data-action="start">Elkezdem a tesztet</button><button class="quiet" data-action="share" data-test="${test.id}">Megosztom</button></div></section>`;
+  app.innerHTML=`<section class="panel"><button class="quiet" data-action="home">Vissza a tesztekhez</button><p class="eyebrow">${e(test.category)}</p><h1>${e(test.name)}</h1><p class="lead">${e(test.description)}</p><div class="intro-points"><p><b>10 kérdés, körülbelül 3–4 perc.</b> Minden kérdésnél egy vagy két választ jelölhetsz.</p><p><b>A kitöltés díjmentes.</b> A részletes kiértékelés egyszeri <b>490 Ft</b>, sikeres PayPal-fizetés után nyílik meg.</p><p>A magasabb arány nem jobb vagy rosszabb eredmény. A saját tapasztalatodhoz illő válaszokat keresd.</p></div>${notice()}<div class="actions"><button class="primary" data-action="start" data-test="${test.id}">Elkezdem a tesztet</button><button class="quiet" data-action="share" data-test="${test.id}">Megosztom</button></div></section>`;
  }
  function question(){
   const test=t();if(!test){state.screen='home';return home();}state.step=Math.max(0,Math.min(state.step,9));
@@ -54,6 +54,7 @@ function createApp(){
   }
 
  }
+ function setTestUrl(id){const url=new URL(location.href);for(const key of ['receipt','cancel','portrait_receipt','portrait_cancel'])url.searchParams.delete(key);if(id)url.searchParams.set('test',id);else url.searchParams.delete('test');history.replaceState(null,'',url.pathname+url.search+url.hash);}
  function go(screen){state.screen=screen;say('');render();window.scrollTo({top:0,behavior:'instant'});app.querySelector('h1,h2')?.focus({preventScroll:true});}
  async function share(id){
   const u=new URL(location.href);u.search='';u.hash='';if(id)u.searchParams.set('test',id);const test=getTest(id),data={title:test?.name||'Belső Iránytű · ATLAS TECH',text:'Négy rövid önismereti és játékos teszt. 10 kérdés, részletes kiértékelés 490 Ft-ért.',url:u.href};
@@ -89,10 +90,10 @@ function createApp(){
  app.addEventListener('click',async event=>{
   const button=event.target.closest('[data-action]');if(!button||button.disabled)return;
   const action=button.dataset.action;
-  if(action==='home'){state.testId=null;go('home');}
-  if(action==='intro'){state.testId=button.dataset.test;go('intro');}
-  if(action==='start'){state.answers={};state.step=0;state.currentReceipt=null;state.portraitReceipt=null;state.report=null;go('question');}
-  if(action==='leave'){go('home');}
+  if(action==='home'){state.testId=null;setTestUrl(null);go('home');}
+  if(action==='intro'){if(!getTest(button.dataset.test))return;state.testId=button.dataset.test;setTestUrl(state.testId);go('intro');}
+  if(action==='start'){try{state={...state,...beginTestAttempt(button.dataset.test,TESTS)};setTestUrl(state.testId);go('question');}catch{state.testId=null;setTestUrl(null);go('home');say('Válassz tesztet a listából.');}}
+  if(action==='leave'){state.testId=null;setTestUrl(null);go('home');}
   if(action==='back'){state.step=Math.max(0,state.step-1);go('question');}
   if(action==='next'){if(!(state.answers[t().questions[state.step].id]||[]).length)return;if(state.step<9){state.step++;go('question');}else go('paywall');}
   if(action==='review'){state.step=0;state.currentReceipt=null;go('question');}

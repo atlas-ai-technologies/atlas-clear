@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {TESTS,validateAnswers} from '../../portfolio/apps/belso-iranytu/catalog.mjs';
-import {toggleSelection} from '../../portfolio/apps/belso-iranytu/selection.mjs';
+import {toggleSelection,beginTestAttempt} from '../../portfolio/apps/belso-iranytu/selection.mjs';
 import {generateReport} from './report-engine.mjs';
 import {downloadableHtml,reportMarkup,auraSvg} from '../../portfolio/apps/belso-iranytu/report-view.mjs';
 import {canExportPortrait,defaultContour,colorForShare,drawPortrait} from '../../portfolio/apps/belso-iranytu/portrait.mjs';
@@ -99,4 +99,19 @@ test('volumetric fire surrounds every side of a person mask',async()=>{
 });
 test('fire color mixing respects absent colors and motion changes the flame field',async()=>{
  const {distanceField,mixedColor,firePixels}=await import('../../portfolio/apps/belso-iranytu/aura-fire.mjs');for(const u of [.1,.5,.9])assert.deepEqual(mixedColor([{share:0},{share:100}],u),[105,255,72]);const mask=new Float32Array(400);mask[210]=1;const field=distanceField(mask,20,20);assert.notDeepEqual(firePixels(field,[{share:100}],1,0),firePixels(field,[{share:100}],1,2));
+});
+
+test('all four questionnaires have ten distinct prompts and independent answer text',()=>{
+ const all=TESTS.flatMap(test=>test.questions.map(q=>q.text));assert.equal(new Set(all).size,40);
+ for(const test of TESTS)assert.equal(test.questions.length,10);
+ for(let i=0;i<TESTS.length;i++)for(let j=i+1;j<TESTS.length;j++){
+  const first=new Set(TESTS[i].questions.flatMap(q=>q.options.map(o=>o.text)));
+  assert(TESTS[j].questions.flatMap(q=>q.options.map(o=>o.text)).every(text=>!first.has(text)));
+ }
+});
+test('starting another test binds its own questionnaire and clears the old attempt, preserving receipts',()=>{
+ const receipts={paid:{id:'paid',token:'saved-access'}};
+ let state={testId:'personality',answers:{q1:['a','b']},step:7,report:{testId:'personality'},currentReceipt:receipts.paid,receipts};
+ for(const test of TESTS){state={...state,...beginTestAttempt(test.id,TESTS)};assert.equal(state.testId,test.id);assert.equal(TESTS.find(t=>t.id===state.testId).questions[0].text,test.questions[0].text);assert.deepEqual(state.answers,{});assert.equal(state.step,0);assert.equal(state.currentReceipt,null);assert.equal(state.report,null);assert.equal(state.receipts,receipts);state.answers.q1=['d'];}
+ assert.throws(()=>beginTestAttempt('missing',TESTS));
 });
