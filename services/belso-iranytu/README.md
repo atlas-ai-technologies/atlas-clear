@@ -57,3 +57,17 @@ A publikus `platform-config.js` fájlban csak a kész API HTTPS originje szerepe
 - PayPal HUF: https://developer.paypal.com/reference/currency-codes
 - PayPal webhook-hitelesítés: https://developer.paypal.com/api/webhooks/v1
 - Opcionális e-mail: https://resend.com/docs/api-reference/emails/send-email
+
+## Auraportré – külön +490 Ft / fotó
+
+- A megvásárolt aurateszt után választható, nem automatikus extra. Az alapkiértékeléssel együtt 980 Ft, ha a vásárló ezt is kéri.
+- Fotófeltöltés és mobilos kamera-fájlválasztó, helyi normalizálás és 1080×1350 képpontos PNG-kompozíció. Az export nem veszi át a forrásfotó EXIF-adatait.
+- Vízjeles előnézet, igazítható képkivágás, portré- vagy teljesalak-keret és kézzel jelölhető saját körvonal. Nem automatikus alakfelismerés és nem auraérzékelés.
+- A színkeverék és a rövid szöveg a megvásárolt teszteredményből származik. A fotó képpontjai nem jutnak a szerverre.
+- PayPal-visszatéréshez a normalizált kép ideiglenesen a készülék IndexedDB-tárolójába kerül. A 24 óránál régebbi képek a következő alkalmazásmegnyitáskor törlődnek; kézi törlés is van.
+- A külön rendelés a fotó SHA-256 lenyomatához és a fizetett alapteszthez kötött. Másik kép, másik alapteszt, hamis kód, lejárat vagy visszatérített rendelés nem ad exportjogot.
+- A fotóvásárlás a már meglévő privát assessments táblát használja kind=portrait rekorddal; nem szükséges új adatbázis-migráció. Saját PayPal-rendelés, saját visszatérési URL és külön capture szükséges.
+- Új endpointok: /api/portrait/checkout, /api/portrait/capture, /api/portrait/entitlement. A normál report endpoint nem ad ki auraportré-jogosultságot.
+- A PNG letöltése és a natív fájlmegosztás fizetett jogosultságot kér. Nincs automatikus közösségi posztolás. Az előnézet képernyőképezését nem állítjuk, hogy technikailag megakadályozzuk.
+- Fiktív, kizárólag vízjeles bemutató: portfolio/apps/belso-iranytu/portrait-example.html. Ez nem a látogató személyes kiértékelése, és nem old fel letöltést.
+- Az éles fizetés továbbra is kikapcsolt, amíg a PayPal-, hosting- és kereskedői beállítások hiányoznak.
