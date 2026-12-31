@@ -1021,3 +1021,35 @@ nav {
 
 /* ATLAS TECH project refresh */
 .featured-project{display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:35px;padding:35px;margin:50px 0;border:1px solid #ff6d2366;border-radius:26px;background:radial-gradient(ellipse at 100% 0,#bd19ff1a,transparent 65%),#0f0b19}.featured-project h2{font-size:clamp(28px,4vw,48px);margin:12px 0;color:#fff}.featured-project h3{font-size:20px;line-height:1.5;color:#00e8ff}.featured-project p{font-size:16px;line-height:1.75;color:#d0c9df}.featured-project .eyebrow{font-size:14px;color:#ff9625}.featured-project img{width:100%;height:auto;max-height:350px;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 60%,transparent 90%)}.featured-project .primary{background:linear-gradient(110deg,#ff9d00,#ff168e);color:#110716;border:0}.card[data-project="belso-iranytu"] .project-visual{background:radial-gradient(ellipse,#682b7d44,transparent 70%),#080710}.card[data-project="belso-iranytu"] .project-visual img{object-fit:contain}.brand small{letter-spacing:4px}@media(max-width:700px){.featured-project{grid-template-columns:1fr;padding:24px}.featured-project img{max-height:300px;grid-row:1}.featured-project .primary{display:inline-flex;font-size:16px}}
+
+/* Electric ATLAS TECH palette, shared by every language and theme. */
+@media screen{
+body,body[data-theme="glamour"]{
+--bg:#090512;--panel:#21102f;--line:#9734bc;--text:#fff8ff;--muted:#e0d3ed;
+--accent:#00f5ff;--second:#c4ff00;
+--header:linear-gradient(110deg,#381053,#19103c 55%,#003a4c);
+--hero:radial-gradient(ellipse at 88% 25%,#8b00ff60,transparent 55%),radial-gradient(ellipse at 70% 90%,#ff009944,transparent 55%),radial-gradient(ellipse at 0% 85%,#ff5b0033,transparent 45%);
+--light:radial-gradient(ellipse at 10% 25%,#00dfff55,transparent 50%),radial-gradient(ellipse at 85% 70%,#ff009955,transparent 55%);
+--headline:linear-gradient(105deg,#ffdf00,#ff7100 23%,#ff0099 48%,#a62aff 72%,#00f5ff);
+--button:linear-gradient(110deg,#ffdf00,#ff7b00 50%,#ff389d);--button-text:#19091c;
+--ticker:linear-gradient(100deg,#4f0e70,#003e66 40%,#5a123e 75%,#5d280c);
+--orb:#00f5ff;--orbit2:#ff0099;--orbit3:#beff00;
+--page-light:radial-gradient(ellipse at 100% 5%,#8b00ff35,transparent 32%),radial-gradient(ellipse at 0% 38%,#ff500026,transparent 28%)
+}
+header{border-bottom:1px solid #ff00aa77}
+.primary{box-shadow:0 5px 25px #ff600044;font-weight:800}
+.primary:hover{box-shadow:0 5px 32px #ff009966}
+.featured-project{border:2px solid #ff26bd;background:radial-gradient(ellipse at 95% 10%,#a000ff77,transparent 65%),linear-gradient(125deg,#481025,#160b29);box-shadow:0 0 40px #ff009922}
+.featured-project h3{color:#00f5ff}.featured-project .eyebrow{color:#ffcf00}
+.featured-project .primary{background:var(--button);color:var(--button-text);border:1px solid #ffb43b}
+.grid .card{border:1px solid #ff692e;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#431b20,#20102f);box-shadow:0 6px 25px #ff500012}
+.grid .card:nth-child(4n+2){border-color:#00dfff;background:linear-gradient(145deg,#073b50,#121330)}
+.grid .card:nth-child(4n+3){border-color:#df27ff;background:linear-gradient(145deg,#47105e,#231032)}
+.grid .card:nth-child(4n+4){border-color:#baff00;background:linear-gradient(145deg,#263f15,#142124)}
+.grid .card:hover{box-shadow:0 8px 32px #ad00ff33}
+.card-body p{color:#e9dfef}
+.filters button.active,.filters button[aria-pressed="true"]{background:#7d16b8;color:#fff;border-color:#e546ff}
+.method-card{background:linear-gradient(135deg,#321144,#141022);border-color:#9639c3}
+.ticker{border-color:#ab29ef}
+#atlas-animation{border:1px solid #a62aff;box-shadow:0 0 35px #a000ff33}
+}
