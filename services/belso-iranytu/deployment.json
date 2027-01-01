@@ -1,0 +1,9 @@
+{
+  "provider": "sites-cloudflare",
+  "project_id": "appgprj_6b37034899148191bc9d7fc2f0f06cbc",
+  "api_origin": "https://atlas-belso-iranytu-api.kadarbalazs2.chatgpt.site",
+  "frontend_url": "https://atlas-ai-technologies.github.io/atlas-clear/portfolio/apps/belso-iranytu/",
+  "health_path": "/healthz",
+  "webhook_path": "/api/paypal/webhook",
+  "source_commit": "5fb218461ba99ee0921f9701a9773a81a1d05cbf"
+}

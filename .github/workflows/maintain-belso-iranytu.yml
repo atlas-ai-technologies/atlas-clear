@@ -1,0 +1,27 @@
+name: Maintain Belső Iránytű API
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/maintain-belso-iranytu.yml'
+      - 'services/belso-iranytu/preflight.mjs'
+      - 'services/belso-iranytu/deployment.json'
+permissions:
+  contents: read
+concurrency:
+  group: belso-iranytu-maintenance
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check database, purge expired records, verify payment locks
+        run: node services/belso-iranytu/preflight.mjs
