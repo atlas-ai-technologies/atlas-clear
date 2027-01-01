@@ -111,3 +111,12 @@ header{border-bottom:2px solid #ff009977;background:linear-gradient(100deg,#310e
 .portrait-auto-status{background:#082c35;border-color:#00bfb866;font-size:15px}
 .portrait-controls .small-note{font-size:13px}
 @media(max-width:750px){.portrait-workspace{grid-template-columns:1fr}.portrait-editor{padding:22px 16px}.portrait-canvas{max-width:560px}.portrait-motion-layer{max-width:560px}.portrait-controls{padding-top:0}}
+
+/* Two visibly different ways of exploring yourself. */
+.test-lane-nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 42px}.test-lane-nav a{padding:12px 18px;border:1px solid #00e9ff;border-radius:30px;text-decoration:none;background:#00384a;color:#a8ffff;font-weight:650}.test-lane-nav a:last-child{border-color:#ff28c3;background:#410d4f;color:#ffd2f7}
+.test-family{scroll-margin-top:30px;margin:0 0 50px}.test-family .sectiontitle{margin-bottom:10px}.test-family .family-description{margin:0 0 24px;color:#ddd3e9}.test-family[data-family="grounded"] .sectiontitle h2{color:#00edff}.test-family[data-family="mystical"] .sectiontitle h2{color:#ff63db}
+.test-family[data-family="grounded"] .card{--accent:#00cfff;border-color:#00baff;background:radial-gradient(ellipse at 100% 0%,#005bce66,transparent 75%),#0a1a34}.test-family[data-family="grounded"] .card:nth-child(2){--accent:#00ffc4;border-color:#00e8bf;background:radial-gradient(ellipse at 100% 0%,#007b8877,transparent 75%),#0a2432}
+.test-family[data-family="mystical"] .card{--accent:#ff28d5;border-color:#e629ff;background:radial-gradient(ellipse at 100% 0%,#9400ff77,transparent 75%),#2b0b3e}.test-family[data-family="mystical"] .card:nth-child(2){--accent:#ff9b00;border-color:#ff6b25;background:radial-gradient(ellipse at 100% 0%,#ff168e55,transparent 75%),linear-gradient(135deg,#48200e,#201039)}
+.test-family[data-family="grounded"] .card .primary{background:linear-gradient(110deg,#00ffcb,#00e5ff);border-color:#00eaff}.test-family[data-family="mystical"] .card .primary{background:linear-gradient(110deg,#ffdf00,#ff7a00,#ff389d);border-color:#ff9b00}
+.test-method-note{padding:18px 22px;background:#1a102a;border:1px solid #8a439d;border-radius:18px;line-height:1.75}
+@media(max-width:650px){.test-family .sectiontitle{align-items:flex-start;gap:12px;flex-direction:column}.test-lane-nav a{flex:1;text-align:center;min-width:145px}.test-method-note{padding:16px}}

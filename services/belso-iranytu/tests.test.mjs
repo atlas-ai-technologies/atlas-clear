@@ -38,9 +38,9 @@ function fixture(){
 test('four catalogs contain ten questions and four unique choices each',()=>{assert.equal(TESTS.length,4);for(const t of TESTS){assert.equal(t.questions.length,10);for(const q of t.questions){assert.equal(q.options.length,4);assert.equal(new Set(q.options.map(o=>o.id)).size,4);assert(q.options.every(o=>o.weights.length===t.dimensions.length));}}});
 test('selection supports two choices, removal and refuses a third',()=>{let a=toggleSelection([],'a');a=toggleSelection(a,'b');assert.deepEqual(a,['a','b']);assert.deepEqual(toggleSelection(a,'c'),a);assert.deepEqual(toggleSelection(a,'a'),['b']);});
 test('validation rejects incomplete, duplicated, unknown or three choices',()=>{assert.throws(()=>validateAnswers('personality',{}));for(const selected of [['a','a'],['a','b','c'],['x']])assert.throws(()=>validateAnswers('personality',answers('personality',selected)));assert.throws(()=>validateAnswers('unknown',answers()));});
-test('two choices are averaged rather than counted twice',()=>{const r=generateReport('personality',answers('personality',['a','c']));assert.deepEqual(r.dimensions.map(d=>d.score),[63,13,75]);});
+test('two choices are averaged rather than counted twice',()=>{const r=generateReport('personality',answers('personality',['a','c']));assert.deepEqual(r.dimensions.map(d=>d.score),[50,50,50,50,50]);});
 test('all aura palettes sum to 100 and differ with answers',()=>{for(const choice of [['a'],['b'],['c'],['d'],['a','c']]){const r=generateReport('aura',answers('aura',choice));assert.equal(r.colors.reduce((s,c)=>s+c.share,0),100);assert(r.colors.every(c=>c.share>=0&&c.share<=100));}assert.notDeepEqual(generateReport('aura',answers('aura',['a'])).colors,generateReport('aura',answers('aura',['b'])).colors);});
-test('reports cite selected answers and remain non-diagnostic',()=>{for(const t of TESTS){const r=generateReport(t.id,answers(t.id,['a','c']));assert.equal(r.advice.length,3);assert(r.limitations.includes('nem diagnózis'));assert(r.summary.length>250);assert(r.dimensions.every(d=>d.evidence.every(v=>t.questions.some(q=>q.options.some(o=>['a','c'].includes(o.id)&&o.text===v)))));}});
+test('reports cite selected answers and remain non-diagnostic',()=>{for(const t of TESTS){const r=generateReport(t.id,answers(t.id,['a','c']));assert.equal(r.advice.length,3);assert(r.limitations.includes('nem diagnózis'));assert(r.summary.length>250);assert(r.dimensions.every(d=>d.evidence.every(v=>t.questions.some(q=>q.options.some(o=>['a','c'].includes(o.id)&&(o.text===v||q.text+' — '+o.text===v))))));}});
 test('download is standalone HTML with escaped text and embedded aura',()=>{const r=generateReport('aura',answers('aura',['a','c']));r.title='<script>alert(1)</script>';const h=downloadableHtml(r);assert(h.includes('&lt;script&gt;'));assert(!h.includes('<script>'));assert(h.includes('<svg'));assert(h.includes('prefers-reduced-motion'));assert(h.includes('A saját színkeveréked'));});
 test('public client never imports server report scoring or a paid URL bypass',async()=>{const js=await readFile(new URL('../../portfolio/apps/belso-iranytu/app-v2.mjs',import.meta.url),'utf8');assert(!js.includes('report-engine'));assert(!js.includes('generateReport('));assert(!js.includes("get('paid')"));});
 test('public config never exposes a secret and stays locked without setup',()=>{const c=publicConfig({},new Request(API+'/api/config'));assert.equal(c.ready,false);assert(!JSON.stringify(c).includes('secret'));assert.equal(publicConfig({...env(),LEGAL_APPROVED:'false'},new Request(API)).ready,false);});
@@ -114,4 +114,17 @@ test('starting another test binds its own questionnaire and clears the old attem
  let state={testId:'personality',answers:{q1:['a','b']},step:7,report:{testId:'personality'},currentReceipt:receipts.paid,receipts};
  for(const test of TESTS){state={...state,...beginTestAttempt(test.id,TESTS)};assert.equal(state.testId,test.id);assert.equal(TESTS.find(t=>t.id===state.testId).questions[0].text,test.questions[0].text);assert.deepEqual(state.answers,{});assert.equal(state.step,0);assert.equal(state.currentReceipt,null);assert.equal(state.report,null);assert.equal(state.receipts,receipts);state.answers.q1=['d'];}
  assert.throws(()=>beginTestAttempt('missing',TESTS));
+});
+
+test('two grounded and two mystical questionnaires expose their own methods',()=>{
+ assert.equal(TESTS.filter(t=>t.family==='grounded').length,2);assert.equal(TESTS.filter(t=>t.family==='mystical').length,2);
+ for(const t of TESTS){assert(t.methodNote.length>50);const r=generateReport(t.id,answers(t.id));assert.equal(r.family,t.family);assert(r.method.length>100);if(t.family==='mystical')assert(r.limitations.includes('szimbolikus')||r.limitations.includes('Szimbolikus'));}
+});
+test('five-factor scores use only the two corresponding questions, including reversed items',()=>{
+ const t=TESTS.find(t=>t.id==='personality'),a=answers('personality');for(const q of t.questions)a[q.id]=[q.reverse?'a':'d'];
+ assert.deepEqual(generateReport('personality',a).dimensions.map(d=>d.score),[100,100,100,100,100]);
+ for(const q of t.questions)if(q.dimension===0)a[q.id]=[q.reverse?'d':'a'];assert.deepEqual(generateReport('personality',a).dimensions.map(d=>d.score),[0,100,100,100,100]);
+});
+test('stress domains are normalized independently and ordinal evidence includes its question',()=>{
+ const r=generateReport('stress',answers('stress',['d']));assert.deepEqual(r.dimensions.map(d=>d.score),[100,100,100]);assert(r.dimensions.every(d=>d.evidence.every(v=>v.includes(' — '))));
 });

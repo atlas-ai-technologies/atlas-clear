@@ -1,14 +1,17 @@
 export const VERSION='2.0.0';
+export const QUESTIONNAIRE_REVISION='2027-01-01.1';
 export const PRICE={value:'490',currency:'HUF',label:'490 Ft'};
 export const TESTS=[
   {
     "id": "personality",
-    "name": "Mi a te ritmusod?",
-    "category": "Önismeret",
-    "description": "Kapcsolódás, saját keretek és nyitottság: fedezd fel, mi támogat a mindennapokban.",
+    "name": "Személyiség – öt nézőpont",
+    "category": "Pszichológiai szemlélet",
+    "description": "Kapcsolódás, együttműködés, szervezettség, érzelmi egyensúly és nyitottság. Rövid önismereti körkép az ötfaktoros modell nyomán.",
     "dimensions": [
       "Kapcsolódás",
-      "Tervezettség",
+      "Együttműködés",
+      "Tudatos szervezés",
+      "Érzelmi egyensúly",
       "Nyitottság"
     ],
     "minutes": "3–4",
@@ -16,431 +19,540 @@ export const TESTS=[
     "questions": [
       {
         "id": "q1",
-        "text": "Miből töltekezel egy sűrű nap után?",
+        "text": "Mennyire jellemző rád, hogy egy társaságban magadtól kezdeményezel beszélgetést?",
+        "dimension": 0,
+        "reverse": false,
         "options": [
           {
             "id": "a",
-            "text": "Beszélgetek valakivel, akivel jól érzem magam.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
-              4,
-              1,
-              2
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Csendet és kiszámítható esti rutint keresek.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
               1,
-              4,
-              1
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Kipróbálok valamit, ami kizökkent a megszokásból.",
+            "text": "Inkább jellemző rám.",
             "weights": [
-              1,
+              3,
               0,
-              4
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "A saját tempómban pihenek, társaság nélkül.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
+              4,
               0,
-              3,
-              2
+              0,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q2",
-        "text": "Új feladatot kapsz. Mi segít elindulni?",
+        "text": "Mennyire jellemző rád, hogy ismeretlen társaságban inkább háttérben maradsz?",
+        "dimension": 0,
+        "reverse": true,
         "options": [
           {
             "id": "a",
-            "text": "Másokkal együtt gondolkodom az első lépésen.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
               4,
-              1,
-              2
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Átlátható lépésekre bontom a feladatot.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
-              1,
-              4,
-              1
+              3,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Kísérletezem egy még ki nem próbált módszerrel.",
+            "text": "Inkább jellemző rám.",
             "weights": [
               1,
               0,
-              4
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Előbb egyedül elmélyülök benne.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q3",
-        "text": "Milyen programhoz csatlakoznál szívesen?",
+        "text": "Mennyire jellemző rád, hogy vitában is igyekszel megérteni a másik érzéseit?",
+        "dimension": 1,
+        "reverse": false,
         "options": [
           {
             "id": "a",
-            "text": "Nagyobb társasághoz, ahol új embereket is megismerhetek.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
-              4,
-              1,
-              2
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Egy-két ismerőshöz egy előre egyeztetett estére.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
+              0,
               1,
-              4,
-              1
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Egy szokatlan programhoz, amiben még nem volt részem.",
+            "text": "Inkább jellemző rám.",
             "weights": [
-              1,
               0,
-              4
+              3,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Most inkább magamnak szerveznék nyugodt délutánt.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              4,
+              0,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q4",
-        "text": "Ha váratlanul megváltozik a nap terve, mi segít?",
+        "text": "Mennyire jellemző rád, hogy egy nézeteltérésben nehezen engedsz teret a másik szempontjainak?",
+        "dimension": 1,
+        "reverse": true,
         "options": [
           {
             "id": "a",
-            "text": "Megbeszélem valakivel, hogyan alakítsuk át.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
+              0,
               4,
-              1,
-              2
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Új sorrendet állítok fel a teendők között.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
-              1,
-              4,
-              1
+              0,
+              3,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Kíváncsian figyelem, mit hoz a változás.",
+            "text": "Inkább jellemző rám.",
             "weights": [
+              0,
               1,
               0,
-              4
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Kérek egy kis saját időt az átrendeződéshez.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q5",
-        "text": "Új, a tiédtől eltérő véleménnyel találkozol. Hogyan reagálsz?",
+        "text": "Mennyire jellemző rád, hogy a fontos feladatokhoz előre kialakítasz egy követhető tervet?",
+        "dimension": 2,
+        "reverse": false,
         "options": [
           {
             "id": "a",
-            "text": "Szívesen beszélgetek róla az illetővel.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
-              4,
-              1,
-              2
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Összevetem azzal, amit már megalapozottnak tartok.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
+              0,
+              0,
               1,
-              4,
-              1
+              0,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Tovább keresgélek, mert érdekel az új nézőpont.",
+            "text": "Inkább jellemző rám.",
             "weights": [
-              1,
               0,
-              4
+              0,
+              3,
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Inkább később, egyedül gondolom végig.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              4,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q6",
-        "text": "Hogyan szeretsz egy saját céllal haladni?",
+        "text": "Mennyire jellemző rád, hogy az eltervezett teendők helyett újra és újra másba kezdesz?",
+        "dimension": 2,
+        "reverse": true,
         "options": [
           {
             "id": "a",
-            "text": "Jólesik megosztani a haladást másokkal.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
+              0,
+              0,
               4,
-              1,
-              2
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Mérföldköveket és reális időpontokat állítok.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
-              1,
-              4,
-              1
+              0,
+              0,
+              3,
+              0,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Hagyok teret az irány menet közbeni változásának.",
+            "text": "Inkább jellemző rám.",
             "weights": [
+              0,
+              0,
               1,
               0,
-              4
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Csendben, a magam tempójában dolgozom rajta.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q7",
-        "text": "Milyen környezetben vagy most leginkább önmagad?",
+        "text": "Mennyire jellemző rád, hogy egy kisebb kudarc után hamar visszatalálsz a megszokott ritmusodhoz?",
+        "dimension": 3,
+        "reverse": false,
         "options": [
           {
             "id": "a",
-            "text": "Ahol történik valami, és könnyű kapcsolódni.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
-              4,
-              1,
-              2
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Ahol átláthatók a keretek, nyugodt a ritmus.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
+              0,
+              0,
+              0,
               1,
-              4,
-              1
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Ahol lehet kísérletezni és újítani.",
+            "text": "Inkább jellemző rám.",
             "weights": [
-              1,
               0,
-              4
+              0,
+              0,
+              3,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Ahol van saját terem, és nem kell állandóan reagálnom.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              4,
+              0
             ]
           }
         ]
       },
       {
         "id": "q8",
-        "text": "Ha új készséget tanulsz, mi támogat?",
+        "text": "Mennyire jellemző rád, hogy egy bizonytalan helyzet sokáig foglalkoztat és kizökkent?",
+        "dimension": 3,
+        "reverse": true,
         "options": [
           {
             "id": "a",
-            "text": "Másokkal közösen gyakorolni.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
+              0,
+              0,
+              0,
               4,
-              1,
-              2
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Egy jól felépített, követhető tanulási út.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
-              1,
-              4,
-              1
+              0,
+              0,
+              0,
+              3,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Szabad próbálgatás, felfedezés.",
+            "text": "Inkább jellemző rám.",
             "weights": [
-              1,
               0,
-              4
+              0,
+              0,
+              1,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Elmélyülni úgy, hogy senki nem sürget.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q9",
-        "text": "Sok lehetőség közül választasz. Mi számít neked?",
+        "text": "Mennyire jellemző rád, hogy szívesen próbálsz ki a megszokottól eltérő ötleteket?",
+        "dimension": 4,
+        "reverse": false,
         "options": [
           {
             "id": "a",
-            "text": "Kikkel élhetném meg az élményt.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
-              4,
-              1,
-              2
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
             "id": "b",
-            "text": "Mi fér bele a mostani terveimbe.",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
-              1,
-              4,
+              0,
+              0,
+              0,
+              0,
               1
             ]
           },
           {
             "id": "c",
-            "text": "Melyik hozna valami újat az életembe.",
+            "text": "Inkább jellemző rám.",
             "weights": [
-              1,
               0,
-              4
+              0,
+              0,
+              0,
+              3
             ]
           },
           {
             "id": "d",
-            "text": "Mi hagyna elég időt és teret önmagamra.",
+            "text": "Nagyon jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              0,
+              4
             ]
           }
         ]
       },
       {
         "id": "q10",
-        "text": "Melyik mondat áll most közel hozzád?",
+        "text": "Mennyire jellemző rád, hogy az ismerős megoldásokat akkor is előnyben részesíted, ha lenne mód kísérletezni?",
+        "dimension": 4,
+        "reverse": true,
         "options": [
           {
             "id": "a",
-            "text": "Másokkal kapcsolódva sok energiát kapok.",
+            "text": "Egyáltalán nem jellemző rám.",
             "weights": [
-              4,
-              1,
-              2
-            ]
-          },
-          {
-            "id": "b",
-            "text": "A saját kereteim között érzem magam igazán szabadnak.",
-            "weights": [
-              1,
-              4,
-              1
-            ]
-          },
-          {
-            "id": "c",
-            "text": "Az új élmények segítenek mozgásban maradni.",
-            "weights": [
-              1,
+              0,
+              0,
+              0,
               0,
               4
             ]
           },
           {
-            "id": "d",
-            "text": "A csendes, elmélyült idő is fontos nekem.",
+            "id": "b",
+            "text": "Inkább nem jellemző rám.",
             "weights": [
               0,
-              3,
-              2
+              0,
+              0,
+              0,
+              3
+            ]
+          },
+          {
+            "id": "c",
+            "text": "Inkább jellemző rám.",
+            "weights": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "id": "d",
+            "text": "Nagyon jellemző rám.",
+            "weights": [
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           }
         ]
+      }
+    ],
+    "family": "grounded",
+    "instructions": "Általában hogyan szoktál működni? Ne csak a mai hangulatodra gondolj. Ha két szomszédos válasz között vagy, mindkettőt jelölheted.",
+    "methodNote": "Saját, tízkérdéses önismereti változat a Big Five modell nyomán. Nem standardizált személyiségteszt; dimenziónként csak két helyzetre kérdez rá.",
+    "references": [
+      {
+        "title": "IPIP – az ötfaktoros modell és nyilvános skálák",
+        "url": "https://ipip.ori.org/newBigFive5broadKey.htm"
       }
     ]
   },
   {
     "id": "stress",
-    "name": "Terheltség és feltöltődés",
-    "category": "Közérzet",
-    "description": "Nézz rá az elmúlt hetedre: mennyi teher, pihenés és saját mozgástér jutott bele?",
+    "name": "Terheltség és regenerálódás",
+    "category": "Pszichológiai szemlélet",
+    "description": "Az elmúlt hét nap konkrét tapasztalatai: feszültség, pihenés és a vállalásaid feletti mozgástér.",
     "dimensions": [
       "Észlelt terheltség",
       "Feltöltődés",
@@ -451,446 +563,460 @@ export const TESTS=[
     "questions": [
       {
         "id": "q1",
-        "text": "Az elmúlt héten hogyan indultak a napjaid?",
+        "text": "Az elmúlt hét napból mennyin érezted úgy, hogy a teendőid miatt folyamatos készenlétben maradsz?",
+        "dimension": 0,
         "options": [
           {
             "id": "a",
-            "text": "Már reggel úgy éreztem, sok minden szorít.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Volt időm nyugodtan felvenni a ritmust.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
+              1,
               0,
-              4,
-              3
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Előre kiválasztottam, mi fér bele reálisan.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
               3,
-              4
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Változó volt, könnyebb és nehezebb reggelekkel.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              4,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q2",
-        "text": "Mennyire tudtál szünetet tartani?",
+        "text": "Hány napon vittél magaddal feladatokkal kapcsolatos gondolatokat a pihenőidődbe?",
+        "dimension": 0,
         "options": [
           {
             "id": "a",
-            "text": "Sokszor kihagytam, mert mindig akadt még valami.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Rendszeresen megálltam néhány percre.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
+              1,
               0,
-              4,
-              3
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Akkor is kértem szünetet, ha más épp sietett.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
               3,
-              4
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Időnként sikerült, de nem következetesen.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              4,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q3",
-        "text": "Mi jellemezte az estéidet?",
+        "text": "Hány napon szakadt meg gyakran a figyelmed a párhuzamos kérések és teendők miatt?",
+        "dimension": 0,
         "options": [
           {
             "id": "a",
-            "text": "A fejemben tovább futottak a feladatok.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Volt tevékenységem, ami valóban kikapcsolt.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
+              1,
               0,
-              4,
-              3
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Tudatosan lezártam az aznapi elérhetőségemet.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
               3,
-              4
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Néha pihentem, néha tovább intézkedtem.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              4,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q4",
-        "text": "Hogyan élted meg a feladatok mennyiségét?",
+        "text": "Hány napon vettél észre feszültséget a testedben egy sűrű nap végén?",
+        "dimension": 0,
         "options": [
           {
             "id": "a",
-            "text": "Gyakran többnek éreztem, mint amennyit elbírok.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Többnyire maradt mellettük energiám magamra.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
+              1,
               0,
-              4,
-              3
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Néhány feladatot elengedtem, egyszerűsítettem vagy átadtam.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
               3,
-              4
+              0,
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Zsúfolt és kezelhetőbb időszakok is voltak.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              4,
+              0,
+              0
             ]
           }
         ]
       },
       {
         "id": "q5",
-        "text": "Ha újabb kéréssel fordultak hozzád, mi volt jellemző?",
+        "text": "Hány napon jutott időd olyan pihenésre, amely után érezhetően frissebb lettél?",
+        "dimension": 1,
         "options": [
           {
             "id": "a",
-            "text": "Sokszor akkor is igent mondtam, amikor már sok volt.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Volt kapacitásom, és szívesen segítettem.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
               0,
-              4,
-              3
+              1,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Jeleztem, ha nem fér bele, vagy más időpontot ajánlottam.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
+              0,
               3,
-              4
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Helyzettől függött, mennyire tudtam határt húzni.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              0,
+              4,
+              0
             ]
           }
         ]
       },
       {
         "id": "q6",
-        "text": "Mennyi beleszólásod volt a saját napirendedbe?",
+        "text": "Hány napon ébredtél úgy, hogy az alvásod után kipihentebbnek érezted magad?",
+        "dimension": 1,
         "options": [
           {
             "id": "a",
-            "text": "Többnyire csak reagáltam a kérésekre.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Jutott hely annak is, ami nekem fontos.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
               0,
-              4,
-              3
+              1,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Előre védtem néhány szabad időszakot.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
+              0,
               3,
-              4
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Néhány napot jobban tudtam alakítani, másokat kevésbé.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              0,
+              4,
+              0
             ]
           }
         ]
       },
       {
         "id": "q7",
-        "text": "Mi segített visszanyerni az energiádat?",
+        "text": "Hány napon iktattál be mozgást, csendet vagy más, téged feltöltő tevékenységet?",
+        "dimension": 1,
         "options": [
           {
             "id": "a",
-            "text": "Nehéz bármit megneveznem, amire tényleg jutott idő.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Pihenés, mozgás, csend vagy egy jó beszélgetés.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
               0,
-              4,
-              3
+              1,
+              0
             ]
           },
           {
             "id": "c",
-            "text": "Az, hogy csökkentettem néhány vállalást.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
+              0,
               3,
-              4
+              0
             ]
           },
           {
             "id": "d",
-            "text": "Voltak jó pillanatok, de rövidnek éreztem őket.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              0,
+              4,
+              0
             ]
           }
         ]
       },
       {
         "id": "q8",
-        "text": "Milyen volt a figyelmed a teendők közben?",
+        "text": "Hány napon tudtad jelezni, ha egy újabb kérés már nem fért bele az idődbe?",
+        "dimension": 2,
         "options": [
           {
             "id": "a",
-            "text": "Gyakran kapkodtam több dolog között.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Többször tudtam egyetlen dologra figyelni.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
               0,
-              4,
-              3
+              0,
+              1
             ]
           },
           {
             "id": "c",
-            "text": "Félretettem a zavaró megkereséseket.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
-              3,
-              4
+              0,
+              0,
+              3
             ]
           },
           {
             "id": "d",
-            "text": "Feladattól és napszaktól függően változott.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              0,
+              0,
+              4
             ]
           }
         ]
       },
       {
         "id": "q9",
-        "text": "Ha elfáradtál, hogyan kezelted?",
+        "text": "Hány napon sikerült egy kevésbé fontos teendőt halasztani, egyszerűsíteni vagy megosztani?",
+        "dimension": 2,
         "options": [
           {
             "id": "a",
-            "text": "Többnyire ugyanúgy mentem tovább.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "Megengedtem magamnak a lassítást vagy pihenést.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
               0,
-              4,
-              3
+              0,
+              1
             ]
           },
           {
             "id": "c",
-            "text": "Szóltam valakinek, segítséget vagy több időt kértem.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
-              3,
-              4
+              0,
+              0,
+              3
             ]
           },
           {
             "id": "d",
-            "text": "Néha figyeltem rá, néha felülírták a teendők.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              0,
+              0,
+              4
             ]
           }
         ]
       },
       {
         "id": "q10",
-        "text": "Mire lenne most a legnagyobb szükséged?",
+        "text": "Hány napon tudtál te magad is alakítani a napirendeden, ahelyett hogy csak másokhoz igazodtál volna?",
+        "dimension": 2,
         "options": [
           {
             "id": "a",
-            "text": "Kevesebb sürgetésre és egyszerűbb napokra.",
+            "text": "Az elmúlt héten egy napon sem.",
             "weights": [
-              4,
+              0,
               0,
               0
             ]
           },
           {
             "id": "b",
-            "text": "A működő feltöltődési szokásaim megtartására.",
+            "text": "Az elmúlt héten egy-két napon.",
             "weights": [
               0,
-              4,
-              3
+              0,
+              1
             ]
           },
           {
             "id": "c",
-            "text": "Több saját döntésre abban, mit vállalok el.",
+            "text": "Az elmúlt héten három-négy napon.",
             "weights": [
-              1,
-              3,
-              4
+              0,
+              0,
+              3
             ]
           },
           {
             "id": "d",
-            "text": "Arra, hogy átlássam, mely napok nehezebbek és miért.",
+            "text": "Az elmúlt héten öt-hét napon.",
             "weights": [
-              2,
-              2,
-              2
+              0,
+              0,
+              4
             ]
           }
         ]
       }
-    ]
+    ],
+    "family": "grounded",
+    "instructions": "Kizárólag az elmúlt hét napra gondolj. Ha két szomszédos gyakoriság között vagy, mindkettőt megjelölheted.",
+    "methodNote": "Saját, hét napra visszatekintő önmegfigyelő kérdéssor. Nem standardizált stresszskála, nem diagnózis és nem állapít meg klinikai stresszszintet.",
+    "references": []
   },
   {
     "id": "decision",
-    "name": "Hogyan hozol döntéseket?",
-    "category": "Önismeret",
-    "description": "Átgondolás, megérzés és közös gondolkodás: milyen arányban támaszkodsz rájuk?",
+    "name": "A belső iránytűd üzenete",
+    "category": "Misztikus önismereti játék",
+    "description": "Jelképes utazás három belső szereplővel: a Megfigyelővel, az Intuitívval és a Kapcsolódóval.",
     "dimensions": [
-      "Mérlegelés",
-      "Megérzés",
-      "Egyeztetés"
+      "A Megfigyelő",
+      "Az Intuitív",
+      "A Kapcsolódó"
     ],
     "minutes": "3–4",
     "icon": "◇",
     "questions": [
       {
         "id": "q1",
-        "text": "Egy új lehetőségnél mi az első lépésed?",
+        "text": "Képzeletben egy ismeretlen ösvény indul előtted. Mihez fordulsz először?",
         "options": [
           {
             "id": "a",
-            "text": "Összegyűjtöm a biztosan ismert tényeket.",
+            "text": "Megnézem a térképet, és megkeresem az ösvény részleteit.",
             "weights": [
               4,
               1,
@@ -899,7 +1025,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Megfigyelem az első belső benyomásomat.",
+            "text": "Megfigyelem, melyik irányra mozdul bennem valami.",
             "weights": [
               1,
               4,
@@ -908,7 +1034,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Átbeszélem valakivel, akiben megbízom.",
+            "text": "Odafordulok az útitársamhoz: ő mit vesz észre?",
             "weights": [
               1,
               1,
@@ -917,7 +1043,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Röviden többféle szempontnak időt hagyok.",
+            "text": "Megállok a küszöbön, és mindhárom benyomásnak helyet adok.",
             "weights": [
               2,
               2,
@@ -928,11 +1054,11 @@ export const TESTS=[
       },
       {
         "id": "q2",
-        "text": "Két hasonló ajánlat közül hogyan választanál?",
+        "text": "Álombeli könyvtárban egyetlen könyvet nyithatsz ki. Melyiket választod?",
         "options": [
           {
             "id": "a",
-            "text": "Egymás mellé teszem az előnyöket és költségeket.",
+            "text": "Amelyikben rendezett jelek és összefüggések sorakoznak.",
             "weights": [
               4,
               1,
@@ -941,7 +1067,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Figyelek arra is, melyik felé húzok belül.",
+            "text": "Amelyiknek a borítója megmagyarázhatatlanul vonz.",
             "weights": [
               1,
               4,
@@ -950,7 +1076,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Kérek egy külső nézőpontot.",
+            "text": "Amelyik két ember találkozásáról mesél.",
             "weights": [
               1,
               1,
@@ -959,7 +1085,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Keresek egy kis próbalehetőséget a végleges döntés előtt.",
+            "text": "Amelyikben többféle út és nézőpont kap helyet.",
             "weights": [
               2,
               2,
@@ -970,11 +1096,11 @@ export const TESTS=[
       },
       {
         "id": "q3",
-        "text": "Ha kevés az időd dönteni, mire támaszkodsz?",
+        "text": "Egy csendes tó tükrében felvillan egy kép. Mit kezdesz vele?",
         "options": [
           {
             "id": "a",
-            "text": "Kijelölöm a legfontosabb két-három szempontot.",
+            "text": "Aprólékosan megfigyelem, mielőtt jelentést társítok hozzá.",
             "weights": [
               4,
               1,
@@ -983,7 +1109,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "A tapasztalaton alapuló első megérzésemre.",
+            "text": "Hagyom, hogy érzések és szabad asszociációk kapcsolódjanak hozzá.",
             "weights": [
               1,
               4,
@@ -992,7 +1118,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Gyorsan megkérdezek valakit.",
+            "text": "Elmesélem valakinek, és kíváncsi vagyok az ő történetére is.",
             "weights": [
               1,
               1,
@@ -1001,7 +1127,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Kis, később módosítható lépést választok.",
+            "text": "Leírom, mit láttam, mit éreztem és mit kérdeznék róla.",
             "weights": [
               2,
               2,
@@ -1012,11 +1138,11 @@ export const TESTS=[
       },
       {
         "id": "q4",
-        "text": "Mitől érzed megalapozottnak a választásodat?",
+        "text": "Egy jelképes kapu mellett négy tárgy vár. Melyik kerül a kezedbe?",
         "options": [
           {
             "id": "a",
-            "text": "Ha értem a következményeket és a fontos tényeket.",
+            "text": "Egy iránytű, amely segít tájékozódni.",
             "weights": [
               4,
               1,
@@ -1025,7 +1151,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Ha belül is összhangban érzem magammal.",
+            "text": "Egy áttetsző kristály, amelyben változó fények járnak.",
             "weights": [
               1,
               4,
@@ -1034,7 +1160,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Ha beszélgetésben más szempontokat is láttam.",
+            "text": "Egy fonal, amely összeköt az útitársammal.",
             "weights": [
               1,
               1,
@@ -1043,7 +1169,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Ha valamennyit ki is próbáltam a lehetőségből.",
+            "text": "Egy üres füzet, amelyben minden benyomás elfér.",
             "weights": [
               2,
               2,
@@ -1054,11 +1180,11 @@ export const TESTS=[
       },
       {
         "id": "q5",
-        "text": "Ha valaki nem ért egyet a döntéseddel, mi segít?",
+        "text": "A képzeletbeli lámpásod fénye meggyengül. Mi adna új irányt?",
         "options": [
           {
             "id": "a",
-            "text": "Átnézem, hozott-e új, ellenőrizhető információt.",
+            "text": "Megvizsgálom, miből kap fényt, és mi változott meg.",
             "weights": [
               4,
               1,
@@ -1067,7 +1193,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Megvizsgálom, sajátomnak érzem-e még az irányt.",
+            "text": "Befelé figyelek, és felidézek egy reményt adó képet.",
             "weights": [
               1,
               4,
@@ -1076,7 +1202,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Megpróbálom megérteni az ő nézőpontját.",
+            "text": "Közelebb lépek valaki más lámpásához, hogy együtt menjünk tovább.",
             "weights": [
               1,
               1,
@@ -1085,7 +1211,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Adok egy kis időt magamnak, mielőtt reagálok.",
+            "text": "Pihenőt tartok, majd újra ránézek a körülményekre.",
             "weights": [
               2,
               2,
@@ -1096,11 +1222,11 @@ export const TESTS=[
       },
       {
         "id": "q6",
-        "text": "Milyen eszköz támogat egy összetettebb döntésben?",
+        "text": "Egy levél érkezik a későbbi önmagadtól. Melyik üzenet érintene meg?",
         "options": [
           {
             "id": "a",
-            "text": "Rövid lista vagy táblázat a fő szempontokkal.",
+            "text": "Figyelj arra, amit valóban meg tudsz ismerni.",
             "weights": [
               4,
               1,
@@ -1109,7 +1235,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Elképzelem, milyen együtt élni az egyes választásokkal.",
+            "text": "Adj teret annak is, amit még nem tudsz szavakba önteni.",
             "weights": [
               1,
               4,
@@ -1118,7 +1244,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Egy jó kérdéseket feltevő emberrel gondolkodom.",
+            "text": "Őrizd azokat a kapcsolatokat, amelyekben önmagad lehetsz.",
             "weights": [
               1,
               1,
@@ -1127,7 +1253,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Kis kísérlet vagy próbaidőszak.",
+            "text": "Nem kell minden válaszodnak ugyanabból a forrásból érkeznie.",
             "weights": [
               2,
               2,
@@ -1138,11 +1264,11 @@ export const TESTS=[
       },
       {
         "id": "q7",
-        "text": "Mikor szoktál még várni a döntéssel?",
+        "text": "Képzeld el, hogy sötétben lépsz egy kertbe. Mi vezet benne?",
         "options": [
           {
             "id": "a",
-            "text": "Ha egy fontos adat vagy feltétel még nem tiszta.",
+            "text": "Az ösvény tapintható széle és a megfigyelhető részletek.",
             "weights": [
               4,
               1,
@@ -1151,7 +1277,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Ha a választás tartósan idegennek érződik belül.",
+            "text": "Egy belső kép arról, merre szeretnék haladni.",
             "weights": [
               1,
               4,
@@ -1160,7 +1286,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Ha hiányzik egy érintett ember véleménye.",
+            "text": "Az a hang, amely egy ismerős ember jelenlétét jelzi.",
             "weights": [
               1,
               1,
@@ -1169,7 +1295,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Ha pihentebben várhatóan tisztábban látnék.",
+            "text": "Lassan haladok, váltogatva a figyelmem támpontjait.",
             "weights": [
               2,
               2,
@@ -1180,11 +1306,11 @@ export const TESTS=[
       },
       {
         "id": "q8",
-        "text": "Hogyan tekintesz vissza egy korábbi döntésedre?",
+        "text": "Egy visszatérő belső képedet szeretnéd jobban megérteni. Hogyan közelítesz hozzá?",
         "options": [
           {
             "id": "a",
-            "text": "Megnézem, mely feltételezéseim igazolódtak be.",
+            "text": "Megnézem, milyen helyzetekben és milyen részletekkel jelenik meg.",
             "weights": [
               4,
               1,
@@ -1193,7 +1319,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Felidézem, mit jeleztek az akkori érzéseim.",
+            "text": "Lerajzolom vagy szabadon írok róla, elemzés nélkül.",
             "weights": [
               1,
               4,
@@ -1202,7 +1328,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Átbeszélem, mit tanultunk belőle.",
+            "text": "Megosztom egy bizalmi emberrel, aki figyelmesen kérdez.",
             "weights": [
               1,
               1,
@@ -1211,7 +1337,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Kiválasztok egy tanulságot, amit legközelebb kipróbálok.",
+            "text": "Egymás mellé teszem a megfigyelést, az érzést és a beszélgetést.",
             "weights": [
               2,
               2,
@@ -1222,11 +1348,11 @@ export const TESTS=[
       },
       {
         "id": "q9",
-        "text": "Mi kell ahhoz, hogy lezárj egy döntést?",
+        "text": "Egy képzeletbeli választás előtt csend lesz. Mit szeretnél meghallani?",
         "options": [
           {
             "id": "a",
-            "text": "Világos határidő és elég megbízható információ.",
+            "text": "A legfontosabb tényekből összeálló tiszta mondatot.",
             "weights": [
               4,
               1,
@@ -1235,7 +1361,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Hogy meg tudjam fogalmazni a belső igenemet.",
+            "text": "Azt a halk belső igen vagy nem érzést.",
             "weights": [
               1,
               4,
@@ -1244,7 +1370,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Egy utolsó egyeztetés egy fontos emberrel.",
+            "text": "Egy másik ember kérdését, amely új nézőpontot nyit.",
             "weights": [
               1,
               1,
@@ -1253,7 +1379,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Elfogadni, hogy nem minden bizonytalanság tűnik el.",
+            "text": "Azt, hogy most van-e itt az ideje bármelyik lépésnek.",
             "weights": [
               2,
               2,
@@ -1264,11 +1390,11 @@ export const TESTS=[
       },
       {
         "id": "q10",
-        "text": "Melyik mondat illik a mostani működésedhez?",
+        "text": "Melyik kép zárná le szívesen ezt a belső utazást?",
         "options": [
           {
             "id": "a",
-            "text": "Szeretem érteni, miért választok valamit.",
+            "text": "Egy fényes könyvtár, ahol helyükre kerülnek a részletek.",
             "weights": [
               4,
               1,
@@ -1277,7 +1403,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Fontos, hogy belül is a helyén legyen a választás.",
+            "text": "Egy csillagos ösvény, amely új lehetőségeket sejtet.",
             "weights": [
               1,
               4,
@@ -1286,7 +1412,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Mások kérdései segítenek tisztábban látni.",
+            "text": "Egy közös tűz köré gyűlt, figyelmes társaság.",
             "weights": [
               1,
               1,
@@ -1295,7 +1421,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "A helyzet súlyához igazítom a döntésre szánt időt.",
+            "text": "Egy tisztás, ahonnan több jó irányba is el lehet indulni.",
             "weights": [
               2,
               2,
@@ -1304,13 +1430,17 @@ export const TESTS=[
           }
         ]
       }
-    ]
+    ],
+    "family": "mystical",
+    "instructions": "Képzeld magad a jelenetekbe. Válassz egy vagy két képet, amely belül megszólít. Nincs helyes válasz.",
+    "methodNote": "Saját szimbolikus történetjáték. A szereplők metaforák, nem pszichológiai típusok, természetfeletti jelek vagy jövőre vonatkozó állítások.",
+    "references": []
   },
   {
     "id": "aura",
-    "name": "A te aurád színvilága",
-    "category": "Szimbolikus játék",
-    "description": "Fedezd fel a válaszaidból kirajzolódó, lángoló színkeveréket.",
+    "name": "A lángaurád színvilága",
+    "category": "Misztikus önismereti játék",
+    "description": "Belső tájak, jelképes fények és hat egymásba fonódó szín. Képzeld el a saját lángaurádat.",
     "dimensions": [
       "Arany",
       "Zöld",
@@ -1324,11 +1454,11 @@ export const TESTS=[
     "questions": [
       {
         "id": "q1",
-        "text": "Milyen élményre vágysz most?",
+        "text": "Belső tájadra gondolva hol állsz most legszívesebben?",
         "options": [
           {
             "id": "a",
-            "text": "Közös kalandra, tele lendülettel.",
+            "text": "Napfényes hegytetőn, ahonnan új útra indulhatok.",
             "weights": [
               4,
               0,
@@ -1340,7 +1470,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Nyugalomra a természetben.",
+            "text": "Zöld erdőben, ahol lelassul a világ.",
             "weights": [
               0,
               4,
@@ -1352,7 +1482,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Alkotásra és szabad képzeletre.",
+            "text": "Csillagokkal teli térben, ahol szabadon alkothatok.",
             "weights": [
               1,
               0,
@@ -1364,7 +1494,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Meghitt kapcsolódásra valakivel.",
+            "text": "Meleg tűz közelében, egy számomra fontos ember mellett.",
             "weights": [
               1,
               2,
@@ -1378,11 +1508,11 @@ export const TESTS=[
       },
       {
         "id": "q2",
-        "text": "Mit vinnél magaddal egy nehezebb napra?",
+        "text": "Milyen jelképes ajándékot vinnél egy nehezebb napra?",
         "options": [
           {
             "id": "a",
-            "text": "Bátorságot és egy új kezdés lehetőségét.",
+            "text": "Egy arany szikrát, amely a saját erőmre emlékeztet.",
             "weights": [
               4,
               0,
@@ -1394,7 +1524,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Türelmet és belső nyugalmat.",
+            "text": "Egy levelet, amely a türelmet és az egyensúlyt jelképezi.",
             "weights": [
               0,
               4,
@@ -1406,7 +1536,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Egy ötletet, amely új nézőpontot nyit.",
+            "text": "Egy különös rajzot, amely új nézőpontot nyit.",
             "weights": [
               1,
               0,
@@ -1418,7 +1548,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Valakinek a figyelmét és kedvességét.",
+            "text": "Egy puha fényt, amely a kapcsolódást idézi fel.",
             "weights": [
               1,
               2,
@@ -1432,11 +1562,11 @@ export const TESTS=[
       },
       {
         "id": "q3",
-        "text": "Melyik környezet vonz ma?",
+        "text": "Melyik fény hív közelebb a képzeletedben?",
         "options": [
           {
             "id": "a",
-            "text": "Napsütés, pezsgő élet és mozgás.",
+            "text": "A hajnal aranyló, mozgásba lendítő sugara.",
             "weights": [
               4,
               0,
@@ -1448,7 +1578,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Erdő, növények, puha csend.",
+            "text": "Az erdő lombján átszűrődő nyugodt derengés.",
             "weights": [
               0,
               4,
@@ -1460,7 +1590,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Csillagos ég és tágas tér.",
+            "text": "A csillagos ég lilába hajló ragyogása.",
             "weights": [
               1,
               0,
@@ -1472,7 +1602,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Meleg fények és egy jó beszélgetés.",
+            "text": "Egy otthon ablakából áradó meleg fény.",
             "weights": [
               1,
               2,
@@ -1486,11 +1616,11 @@ export const TESTS=[
       },
       {
         "id": "q4",
-        "text": "Mit adnál most szívesen másoknak?",
+        "text": "Ha most fényt adhatnál valakinek, mit közvetítene?",
         "options": [
           {
             "id": "a",
-            "text": "Lelkesítést és egy kis lendületet.",
+            "text": "Lendületet, játékosságot és bátorságot.",
             "weights": [
               3,
               0,
@@ -1502,7 +1632,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Gondoskodást és biztos jelenlétet.",
+            "text": "Gondoskodást, türelmet és biztos jelenlétet.",
             "weights": [
               0,
               4,
@@ -1514,7 +1644,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Őszinte figyelmet és tiszta szavakat.",
+            "text": "Tiszta figyelmet és őszinte szavakat.",
             "weights": [
               1,
               1,
@@ -1526,7 +1656,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Inspirációt és egy szokatlan ötletet.",
+            "text": "Képzeletet, inspirációt és egy új lehetőséget.",
             "weights": [
               1,
               0,
@@ -1540,11 +1670,11 @@ export const TESTS=[
       },
       {
         "id": "q5",
-        "text": "Hogyan szeretsz feltöltődni?",
+        "text": "Melyik képzeletbeli forrás töltene fel?",
         "options": [
           {
             "id": "a",
-            "text": "Mozgással vagy új élményekkel.",
+            "text": "Egy izzó napkorong, amely mozgásra hív.",
             "weights": [
               4,
               0,
@@ -1556,7 +1686,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Lassítással, természetközelben.",
+            "text": "Egy csendes kert friss, hűvös zöldje.",
             "weights": [
               0,
               4,
@@ -1568,7 +1698,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Zenével, képekkel, alkotással.",
+            "text": "Egy lebegő műhely, ahol bármi megszülethet.",
             "weights": [
               1,
               0,
@@ -1580,7 +1710,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Egy szeretett ember társaságában.",
+            "text": "Egy meghitt tér, ahol szabadon kapcsolódhatok.",
             "weights": [
               1,
               2,
@@ -1594,11 +1724,11 @@ export const TESTS=[
       },
       {
         "id": "q6",
-        "text": "Milyen belső minőségre figyelnél?",
+        "text": "Milyen minőséget szőnél bele a körülötted lobogó fénybe?",
         "options": [
           {
             "id": "a",
-            "text": "Önbizalom és kezdeményezés.",
+            "text": "Önbizalmat és az első lépés lendületét.",
             "weights": [
               4,
               0,
@@ -1610,7 +1740,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Egyensúly és türelem.",
+            "text": "Egyensúlyt és nyugodt kitartást.",
             "weights": [
               0,
               4,
@@ -1622,7 +1752,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Kíváncsiság és képzelőerő.",
+            "text": "Kíváncsiságot és szabad képzeletet.",
             "weights": [
               1,
               0,
@@ -1634,7 +1764,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Elfogadás és érzelmi nyitottság.",
+            "text": "Elfogadást és érzelmi nyitottságot.",
             "weights": [
               1,
               2,
@@ -1648,11 +1778,11 @@ export const TESTS=[
       },
       {
         "id": "q7",
-        "text": "Melyik mondat érint meg most?",
+        "text": "Melyik jelképes mondat kerülne a belső kapud fölé?",
         "options": [
           {
             "id": "a",
-            "text": "Van bennem erő egy új lépéshez.",
+            "text": "Van bennem szikra az újrakezdéshez.",
             "weights": [
               4,
               0,
@@ -1664,7 +1794,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Megengedhetem magamnak a lassabb ritmust.",
+            "text": "A lassabb ritmusban is lehet erő.",
             "weights": [
               0,
               4,
@@ -1676,7 +1806,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Lehet másképp is ránézni a dolgokra.",
+            "text": "A megszokott mögött új világok nyílhatnak.",
             "weights": [
               1,
               0,
@@ -1688,7 +1818,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "A kapcsolódás apró gesztusokból épül.",
+            "text": "A melegség figyelmes gesztusokból születik.",
             "weights": [
               1,
               2,
@@ -1702,11 +1832,11 @@ export const TESTS=[
       },
       {
         "id": "q8",
-        "text": "Mivel tennéd szebbé a következő napodat?",
+        "text": "Milyen apró rítussal nyitnád a következő napot?",
         "options": [
           {
             "id": "a",
-            "text": "Egy izgalmas, régóta halogatott lépéssel.",
+            "text": "Egy régóta halogatott, izgalmas lépéssel.",
             "weights": [
               4,
               0,
@@ -1718,7 +1848,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Egy védett pihenővel vagy sétával.",
+            "text": "Egy csendes sétával vagy védett pihenővel.",
             "weights": [
               0,
               4,
@@ -1730,7 +1860,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Egy szabad órával, amiben alkothatok.",
+            "text": "Néhány szabad perccel, amikor rajzolhatok vagy alkothatok.",
             "weights": [
               1,
               0,
@@ -1742,7 +1872,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Egy figyelmes üzenettel vagy találkozással.",
+            "text": "Egy személyes, figyelmes üzenettel.",
             "weights": [
               1,
               2,
@@ -1756,11 +1886,11 @@ export const TESTS=[
       },
       {
         "id": "q9",
-        "text": "Új helyzetben mihez nyúlsz először?",
+        "text": "Új belső tájra érkezve melyik fényedet hívnád elő?",
         "options": [
           {
             "id": "a",
-            "text": "A lelkesedésemhez és kezdeményezőkedvemhez.",
+            "text": "A kezdeményezés fényes, meleg szikráját.",
             "weights": [
               4,
               0,
@@ -1772,7 +1902,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "A türelmemhez és a biztos alapokhoz.",
+            "text": "A türelem és a biztos alapok zöld derengését.",
             "weights": [
               0,
               4,
@@ -1784,7 +1914,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "A megfigyeléshez és a belső képeimhez.",
+            "text": "A megfigyelés és a belső képek mély ragyogását.",
             "weights": [
               1,
               0,
@@ -1796,7 +1926,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "A másik ember felé forduló figyelmemhez.",
+            "text": "A másik ember felé forduló figyelem melegét.",
             "weights": [
               1,
               2,
@@ -1810,11 +1940,11 @@ export const TESTS=[
       },
       {
         "id": "q10",
-        "text": "Milyen hangulatot vinnél tovább?",
+        "text": "Milyen színélményt vinnél tovább ebből a játékból?",
         "options": [
           {
             "id": "a",
-            "text": "Derűt, erőt és mozgást.",
+            "text": "Derűs, eleven, mozgásba lendítő ragyogást.",
             "weights": [
               4,
               0,
@@ -1826,7 +1956,7 @@ export const TESTS=[
           },
           {
             "id": "b",
-            "text": "Békét és kiegyensúlyozottságot.",
+            "text": "Békés, kiegyensúlyozott, természetközeli fényt.",
             "weights": [
               0,
               4,
@@ -1838,7 +1968,7 @@ export const TESTS=[
           },
           {
             "id": "c",
-            "text": "Inspirációt és új lehetőségeket.",
+            "text": "Sejtelmes, alkotásra hívó, változó csillogást.",
             "weights": [
               1,
               0,
@@ -1850,7 +1980,7 @@ export const TESTS=[
           },
           {
             "id": "d",
-            "text": "Melegséget és kapcsolódást.",
+            "text": "Meleg, befogadó, kapcsolódást idéző derengést.",
             "weights": [
               1,
               2,
@@ -1862,7 +1992,11 @@ export const TESTS=[
           }
         ]
       }
-    ]
+    ],
+    "family": "mystical",
+    "instructions": "Engedd közel a képeket, majd jelölj egy vagy két választ, amely most megszólít.",
+    "methodNote": "A színek a választott képekhez rendelt szimbolikus arányok. Ez fantáziajáték, nem energiamező mérése vagy spirituális ténymegállapítás.",
+    "references": []
   }
 ];
 export const getTest=id=>TESTS.find(t=>t.id===id);
